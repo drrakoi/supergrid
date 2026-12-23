@@ -1,0 +1,212 @@
+/* Holds the scrolling table, and whatever floats on top of it. */
+.sg-frame {
+  position: relative;
+}
+
+.sg-frame[data-bars] > .sg-scroll {
+  scrollbar-width: none;
+}
+
+.sg-frame[data-bars] > .sg-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* The bar is wider than it looks, so it is easy to grab. */
+.sg-bar {
+  position: absolute;
+  z-index: var(--sg-layer-floating);
+  opacity: 0;
+  transition: opacity 240ms ease;
+  touch-action: none;
+  user-select: none;
+}
+
+.sg-bar[hidden] {
+  display: none;
+}
+
+.sg-bar[data-axis="y"] {
+  inset-block: var(--sg-from) var(--sg-to);
+  inset-inline-end: 1px;
+  width: 12px;
+}
+
+.sg-bar[data-axis="x"] {
+  inset-inline: var(--sg-from) var(--sg-to);
+  bottom: 1px;
+  height: 12px;
+}
+
+.sg-bar > i {
+  position: absolute;
+  border: solid transparent;
+  border-radius: 999px;
+  background: var(--sg-scrollbar) padding-box;
+  corner-shape: round;
+}
+
+.sg-bar[data-axis="y"] > i {
+  inset-inline: 0;
+  top: 0;
+  height: var(--sg-length);
+  border-width: 0;
+  border-inline-width: 4px 3px;
+  transform: translateY(var(--sg-at));
+}
+
+.sg-bar[data-axis="x"] > i {
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--sg-length);
+  border-width: 5px 0 2px;
+  transform: translateX(calc(var(--sg-flip) * var(--sg-at)));
+}
+
+.sg-frame[data-scrolling] > .sg-bar,
+.sg-bar[data-dragging] {
+  opacity: 1;
+  transition-duration: 80ms;
+}
+
+@media (hover: hover) {
+  .sg-frame:hover > .sg-bar {
+    opacity: 1;
+    transition-duration: 80ms;
+  }
+
+  /* It grows towards the pointer, as on Apple platforms. */
+  .sg-bar[data-axis="y"]:is(:hover, [data-dragging]) > i {
+    border-inline-width: 2px;
+  }
+
+  .sg-bar[data-axis="x"]:is(:hover, [data-dragging]) > i {
+    border-block-width: 2px;
+  }
+
+  .sg-bar:is(:hover, [data-dragging]) > i {
+    background-color: var(--sg-scrollbar-active);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sg-bar > i {
+    transition:
+      border-width var(--sg-transition),
+      background-color var(--sg-transition);
+  }
+}
+
+/* A finger scrolls the rows themselves. */
+@media (pointer: coarse) {
+  .sg-bar {
+    pointer-events: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .sg-bar > i {
+    background-color: CanvasText;
+    forced-color-adjust: none;
+  }
+}
+
+@media print {
+  .sg-bar {
+    display: none;
+  }
+}
+
+/* Menus, lists and other places that scroll. */
+.sg-root :is(.sg-popup, .sg-dialog, [role="listbox"]),
+.sg-frame:not([data-bars]) > .sg-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--sg-scrollbar) transparent;
+}
+
+/* Updating */
+
+/* On the line below the header, inside the frame of the table. */
+.sg-fetch {
+  position: absolute;
+  inset-inline: 1px;
+  top: calc(var(--sg-head, var(--sg-header-height)) - 1px);
+  z-index: var(--sg-layer-floating);
+  height: 2px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--sg-accent) 18%, transparent);
+  pointer-events: none;
+  transition:
+    background-color 160ms ease,
+    opacity 260ms ease 200ms;
+}
+
+.sg-fetch[data-done] {
+  background: var(--sg-accent);
+  opacity: 0;
+}
+
+.sg-fetch > i {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 50%;
+  background: linear-gradient(
+    calc(90deg * var(--sg-flip)),
+    transparent,
+    var(--sg-accent) 85%,
+    transparent
+  );
+  opacity: 0;
+}
+
+/* The rows are about to be replaced. A quick answer shows no change at all. */
+.sg-table > tbody {
+  transition: opacity 180ms ease;
+}
+
+.sg-table[data-stale] > tbody {
+  opacity: 0.45;
+  transition: opacity 260ms ease 140ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sg-fetch {
+    animation: sg-appear 200ms ease 120ms backwards;
+  }
+
+  .sg-fetch > i {
+    animation: sg-sweep 1.8s cubic-bezier(0.5, 0.1, 0.4, 0.9) infinite;
+  }
+
+  .sg-fetch > i:last-child {
+    animation-delay: 0.9s;
+  }
+
+  .sg-button[data-spin] > .sg-icon {
+    animation: sg-spin 0.9s linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sg-fetch {
+    background: color-mix(in srgb, var(--sg-accent) 55%, transparent);
+  }
+}
+
+@keyframes sg-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sg-sweep {
+  from {
+    opacity: 1;
+    transform: translateX(calc(-100% * var(--sg-flip)));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(calc(200% * var(--sg-flip)));
+  }
+}

@@ -1,14 +1,18 @@
-import { useState, useSyncExternalStore } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
-import { createGrid } from "@supergrid/core";
-import { Grid, defineColumns, type Theme } from "@supergrid/react";
+import { createGrid, type Id } from "@supergrid/core";
+import {
+  Segments,
+  SuperTable,
+  defineColumns,
+  type Theme,
+} from "@supergrid/react";
 
-import { Related } from "./Related";
+import { Related, countRecords } from "./Related";
+import { createServer } from "./server";
+import { Shell } from "./Shell";
 
-import "@supergrid/react/styles.css";
-import "./playground.css";
-
-const users = Array.from({ length: 1250 }, (_, i) => {
+const initialUsers = Array.from({ length: 1250 }, (_, i) => {
   const name = [
     "Ava Patel",
     "Miles Chen",
@@ -31,26 +35,13 @@ const users = Array.from({ length: 1250 }, (_, i) => {
     plan: ["Scale", "Team", "Starter", "Team", "Scale", "Starter", "Team"][
       i % 7
     ],
-    orders: 2 + ((i + 1) % 3),
-    activity: Array.from({ length: 14 }, (_, j) =>
-      Math.round(
-        2 +
-          (16 *
-            Math.abs(Math.sin((i + 2) * 13 + j * 4.2)) *
-            (((i + j) % 7) + 4)) /
-            10,
-      ),
-    ),
+    orders: 7 + ((i * 5) % 13),
     balance: (i * 773.75 + 430) % 7500,
     createdAt: new Date(Date.UTC(2026, 8, 30 - (i % 365))).toISOString(),
   };
 });
 
-type User = (typeof users)[number];
-
-function sum(values: number[]): number {
-  return values.reduce((total, value) => total + value, 0);
-}
+type User = (typeof initialUsers)[number];
 
 const columns = defineColumns<User>([
   {
@@ -58,24 +49,29 @@ const columns = defineColumns<User>([
     type: "user",
     subtitle: "email",
     label: "Customer",
+    pinned: "left",
+    searchable: true,
+    hideable: false,
+    validate: (value) => !String(value).trim() && "Enter a name",
   },
   {
     key: "status",
     type: "badge",
+    filter: { type: "multi-select", faceted: true },
+    options: [
+      {
+        label: "Active",
+        value: "Active",
+        variant: "success",
+      },
+      { label: "Pending", value: "Pending", variant: "warning" },
+      { label: "Blocked", value: "Blocked", variant: "danger" },
+    ],
   },
   {
     key: "plan",
-    render: ({ value }) => (
-      <span className="demo-plan" data-plan={value}>
-        <span aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
-
-        {value}
-      </span>
-    ),
+    filter: { type: "multi-select", faceted: true },
+    options: ["Starter", "Team", "Scale"],
   },
   {
     key: "orders",
@@ -106,72 +102,26 @@ const columns = defineColumns<User>([
     },
   },
   {
-    key: "activity",
-    label: "Activity",
-    editable: false,
-    compare: (a, b) => sum(a as number[]) - sum(b as number[]),
-    render: ({ value }) => {
-      const label = `${sum(value)} sessions over 14 days`;
-
-      return (
-        <span
-          className="demo-activity"
-          role="img"
-          aria-label={label}
-          title={label}
-        >
-          {value.map((height, i) => (
-            <i
-              key={i}
-              style={{
-                height,
-                opacity: 0.38 + height / 36,
-              }}
-            />
-          ))}
-        </span>
-      );
-    },
-  },
-  {
     key: "balance",
     type: "currency",
+    aggregate: "sum",
     currency: "EUR",
     align: "right",
+    filter: { type: "range" },
   },
   {
     key: "createdAt",
     type: "date",
     label: "Joined",
+    filter: { type: "date-range" },
   },
 ]);
 
-function getInitialTheme(): Theme {
-  try {
-    const stored = localStorage.getItem("supergrid-theme");
-
-    if (stored === "light" || stored === "dark" || stored === "system") {
-      return stored;
-    }
-  } catch {
-    // Storage may be disabled.
-  }
-
-  const scheme = document.documentElement.style.colorScheme;
-
-  return scheme === "light" || scheme === "dark" ? scheme : "system";
-}
-
-function applyTheme(theme: Theme): void {
-  document.documentElement.style.colorScheme =
-    theme === "system" ? "light dark" : theme;
-}
-
-function Playground() {
+function Customers({ theme }: { theme: Theme }) {
   const [grid] = useState(() => {
     const instance = createGrid<User>();
 
-    instance.expand(users[0].id);
+    instance.expand(initialUsers[0].id);
 
     return instance;
   });
@@ -182,9 +132,49 @@ function Playground() {
     () => false,
   );
 
-  const [completed, setCompleted] = useState<Set<string>>(() => new Set());
+  const long = useSyncExternalStore(
+    grid.subscribe,
+    () => grid.getState().size > 10,
+    () => false,
+  );
 
-  const [theme, setTheme] = useState<Theme>(getInitialTheme);
+  const [users, setUsers] = useState(initialUsers);
+  const [mode, setMode] = useState<"server" | "client">("client");
+  const server = useMemo(() => createServer(users, columns), [users]);
+
+  /** Change the data and the table, so an earlier edit cannot hide it. */
+  function change(ids: readonly Id[], patch: Partial<User>): void {
+    const chosen = new Set(ids);
+
+    setUsers((previous) =>
+      previous.map((user) =>
+        chosen.has(user.id) ? { ...user, ...patch } : user,
+      ),
+    );
+    grid.updateMany(ids, patch);
+  }
+
+  function addCustomer(): void {
+    const id = Math.max(0, ...users.map((user) => user.id)) + 1;
+
+    setUsers([
+      {
+        ...initialUsers[0],
+        id,
+        name: "New customer",
+        email: `customer${id}@example.com`,
+        status: "Pending",
+        plan: "Starter",
+        balance: 0,
+        createdAt: new Date().toISOString(),
+      },
+      ...users,
+    ]);
+    grid.resetFilters();
+    grid.setSort([]);
+  }
+
+  const [completed, setCompleted] = useState<Set<string>>(() => new Set());
 
   function mark(ids: string[], done: boolean): void {
     setCompleted((previous) => {
@@ -202,168 +192,171 @@ function Playground() {
     });
   }
 
-  function chooseTheme(value: Theme): void {
-    setTheme(value);
-    applyTheme(value);
-
-    try {
-      localStorage.setItem("supergrid-theme", value);
-    } catch {
-      // Storage may be disabled.
-    }
-  }
-
   return (
-    <div className={`sg-theme demo ${theme}`}>
-      <header className="demo-header">
-        <div className="demo-inner">
-          <strong>
-            <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
-              <rect width="32" height="32" rx="9" fill="#6354e8" />
+    <SuperTable
+      grid={grid}
+      data={mode === "server" ? server.source : users}
+      columns={columns}
+      density="comfortable"
+      ariaLabel="Customers"
+      theme={theme}
+      actionMode="hybrid"
+      rowKey="id"
+      toolbar={{
+        title: "Customers",
+        leading: (
+          <Segments
+            label="Data mode"
+            value={mode}
+            options={[
+              { value: "server", label: "Server", icon: "server" },
+              { value: "client", label: "Client", icon: "browser" },
+            ]}
+            onChange={(value) => {
+              setMode(value);
+              grid.goToPage(1);
+            }}
+          />
+        ),
+        search: {
+          placeholder: "Search customers…",
+          columns: ["name", "email"],
+        },
+        filters: {
+          mode: "plain",
+          modes: ["plain", "advanced", "command"],
+          columns: ["status", "plan", "balance", "createdAt"],
+        },
+        sort: { multiple: true, reorderable: true },
+        view: {
+          columns: true,
+          density: true,
+          pinning: true,
+          grouping: true,
+          savedViews: { storageKey: "supergrid-customer-views" },
+        },
+        export: { formats: ["csv", "json"] },
+        actions: [
+          {
+            label: "Collapse all",
+            disabled: () => !canCollapse,
+            onClick: () => grid.collapseAll(),
+          },
+          {
+            label: "Add customer",
+            icon: "add",
+            variant: "primary",
+            onClick: addCustomer,
+          },
+        ],
+      }}
+      states={{
+        empty: {
+          title: "No customers yet",
+          description: "Add your first customer.",
+          action: { label: "Add customer", onClick: addCustomer },
+        },
+      }}
+      selection={{
+        mode: "multiple",
+        toolbar: "floating",
+        loadIds: server.loadIds,
+      }}
+      pagination={{ pageSize: 10, pageSizes: [10, 25, 50, 100] }}
+      editable={{
+        onSave: async (row) => {
+          setUsers((previous) =>
+            previous.map((user) => (user.id === row.id ? row : user)),
+          );
+        },
+      }}
+      // Long pages scroll inside the table, so the header stays in view.
+      virtualized={long && { height: 720 }}
+      resizable
+      reorderable
+      actions={[
+        {
+          label: "Edit status",
+          icon: "edit",
+          onClick: (row) => {
+            grid.edit(row.id, "status");
+          },
+        },
+        {
+          label: "Block customer",
+          icon: "ban",
+          variant: "danger",
+          disabled: (row) => row.status === "Blocked",
+          confirm: {
+            title: "Block customer?",
+            confirmLabel: "Block",
+          },
+          onClick: (row) => {
+            change([row.id], { status: "Blocked" });
+          },
+        },
+      ]}
+      bulkActions={[
+        {
+          label: "Activate selected",
+          icon: "check",
+          onClick: (_rows, { ids }) => {
+            change(ids, { status: "Active" });
+            grid.clearSelection();
+          },
+        },
+        {
+          label: "Move to Scale",
+          icon: "sortAsc",
+          onClick: (_rows, { ids }) => {
+            change(ids, { plan: "Scale" });
+            grid.clearSelection();
+          },
+        },
+        {
+          label: "Export selected",
+          icon: "export",
+          onClick: () => grid.export("csv", "selected"),
+        },
+        {
+          label: "Delete selected",
+          icon: "delete",
+          variant: "danger",
+          confirm: {
+            title: "Delete customers?",
+            description: "Their orders and invoices are deleted too.",
+            confirmLabel: "Delete",
+          },
+          onClick: (_rows, { ids }) => {
+            const removed = new Set(ids);
 
-              <path d="M7 7h18v5H12v2h13v11H7v-5h13v-2H7Z" fill="white" />
-
-              <path d="M7 7h5v5H7zm13 13h5v5h-5z" fill="#b6b0ff" />
-            </svg>
-            SuperGrid
-          </strong>
-
-          <span>Playground</span>
-
-          <div className="demo-theme" role="group" aria-label="Theme">
-            {(["light", "dark", "system"] as const).map((value) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={theme === value}
-                onClick={() => chooseTheme(value)}
-              >
-                {value[0].toUpperCase() + value.slice(1)}
-              </button>
-            ))}
-          </div>
-        </div>
-      </header>
-
-      <main className="demo-inner">
-        <div className="demo-heading">
-          <h1>Customers</h1>
-
-          <span>{users.length.toLocaleString("en-US")}</span>
-
-          <button
-            type="button"
-            className="demo-collapse"
-            disabled={!canCollapse}
-            onClick={() => grid.collapseAll()}
-          >
-            <svg
-              viewBox="0 0 16 16"
-              width="15"
-              height="15"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              aria-hidden="true"
-            >
-              <path d="M4 2l4 4 4-4M4 14l4-4 4 4" />
-            </svg>
-            Collapse all
-          </button>
-        </div>
-
-        <Grid
-          grid={grid}
-          data={users}
-          columns={columns}
-          variant="dashed"
-          ariaLabel="Customers"
-          theme={theme}
-          actionMode="hybrid"
-          searchable={{
-            placeholder: "Search customers…",
-          }}
-          toolbar={{
-            columns: true,
-            sort: true,
-            density: true,
-            views: true,
-          }}
-          virtualized={{
-            height: 570,
-          }}
-          selectable
-          editable
-          resizable
-          reorderable
-          exportable
-          filterable
-          actions={[
-            {
-              label: "Edit status",
-              icon: "edit",
-              onClick: (row) => {
-                grid.edit(row.id, "status");
-              },
-            },
-            {
-              label: "Block customer",
-              icon: "delete",
-              variant: "danger",
-              disabled: (row) => row.status === "Blocked",
-              confirm: {
-                title: "Block customer?",
-                confirmLabel: "Block",
-              },
-              onClick: (row) => {
-                grid.update(row.id, {
-                  status: "Blocked",
-                });
-              },
-            },
-          ]}
-          bulkActions={[
-            {
-              label: "Activate selected",
-              icon: "check",
-              onClick: (rows) => {
-                grid.updateMany(
-                  rows.map((row) => row.id),
-                  {
-                    status: "Active",
-                  },
-                );
-
-                grid.clearSelection();
-              },
-            },
-          ]}
-          details={(["Orders", "Invoices"] as const).map((kind) => ({
-            label: kind,
-            icon: kind.toLowerCase(),
-            count: (row: User) => (kind === "Orders" ? row.orders : 2),
-            render: (row: User) => (
-              <Related
-                kind={kind}
-                customer={row}
-                theme={theme}
-                completed={completed}
-                mark={mark}
-              />
-            ),
-          }))}
-        />
-      </main>
-    </div>
+            setUsers((previous) =>
+              previous.filter((user) => !removed.has(user.id)),
+            );
+            grid.clearSelection();
+          },
+        },
+      ]}
+      details={(["Orders", "Invoices"] as const).map((kind) => ({
+        label: kind,
+        icon: kind.toLowerCase(),
+        count: (row: User) => countRecords(row, kind),
+        render: (row: User) => (
+          <Related
+            kind={kind}
+            customer={row}
+            theme={theme}
+            completed={completed}
+            mark={mark}
+          />
+        ),
+      }))}
+    />
   );
 }
 
-const root = document.getElementById("app");
-
-if (!root) {
-  throw new Error('Application root "#app" not found.');
-}
-
-applyTheme(getInitialTheme());
-
-createRoot(root).render(<Playground />);
+createRoot(document.getElementById("app")!).render(
+  <Shell page="index.html" title="Customers demo">
+    {(theme) => <Customers theme={theme} />}
+  </Shell>,
+);

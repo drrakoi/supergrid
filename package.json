@@ -11,7 +11,7 @@
     "browser": "pnpm build && playwright test",
     "changeset": "changeset",
     "release": "pnpm build && pnpm build:wasm && changeset publish",
-    "build:wasm": "tsc -b packages/core packages/wasm && rustc --crate-type cdylib --edition 2021 -O --target wasm32-unknown-unknown packages/wasm/src/lib.rs -o packages/wasm/dist/supergrid.wasm",
+    "build:wasm": "node packages/wasm/scripts/build.mjs && tsc -b packages/core packages/wasm",
     "build:packages": "tsc -b packages/core packages/react packages/wasm",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

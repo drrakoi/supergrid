@@ -1,25 +1,28 @@
+/* A tinted capsule. The text leans towards black, or white, to stay readable. */
 .sg-badge {
   --tone: var(--sg-muted);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  box-sizing: border-box;
-  border-radius: 999px;
-  padding: 2px 8px;
-  line-height: 16px;
-  font-size: var(--sg-text-xs);
-  font-weight: 500;
-  background: color-mix(in srgb, var(--tone) 7%, var(--sg-background));
-  color: var(--tone);
-  border: 1px solid color-mix(in srgb, var(--tone) 16%, transparent);
+  display: inline-block;
+  border-radius: var(--sg-radius-full);
+  background: color-mix(in srgb, var(--tone) 13%, transparent);
+  padding: 1px 9px;
+  color: color-mix(in srgb, var(--tone) 80%, var(--sg-foreground));
+  font-size: var(--sg-font-size-sm);
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  vertical-align: middle;
 }
 
-.sg-badge::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  background: currentColor;
-  border-radius: 50%;
+.sg-badge:has(> .sg-icon) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-inline-start: 7px;
+  vertical-align: middle;
+}
+
+.sg-badge > .sg-icon {
+  --sg-icon-md: var(--sg-icon-sm);
 }
 
 .sg-badge:is([data-tone="active"], [data-tone="success"]) {
@@ -32,6 +35,10 @@
 
 .sg-badge:is([data-tone="blocked"], [data-tone="danger"]) {
   --tone: var(--sg-danger);
+}
+
+.sg-badge[data-tone="info"] {
+  --tone: var(--sg-info);
 }
 
 .sg-icon,
@@ -57,8 +64,15 @@
   background: var(--sg-background);
   font: inherit;
   color: inherit;
-  padding: 5px 10px;
-  box-shadow: 0 1px 2px #00000006;
+  padding: 0 10px;
+}
+
+/*
+ * Tailwind clears the background of every [type="button"], which weighs as much
+ * as one class. Variants set the variable instead of the property.
+ */
+.sg-root .sg-button {
+  background: var(--sg-button, var(--sg-fill));
 }
 
 .sg-button,
@@ -66,7 +80,6 @@
 .sg-item,
 .sg-line,
 .sg-label,
-.sg-tools,
 .sg-pagination {
   display: flex;
   align-items: center;
@@ -76,26 +89,46 @@
 .sg-button {
   display: inline-flex;
   justify-content: center;
+  border-color: transparent;
+  border-radius: var(--sg-radius-full);
+  padding-inline: 13px;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
+  transition:
+    background-color var(--sg-transition),
+    scale var(--sg-transition);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sg-button:active:not(:disabled) {
+    scale: 0.96;
+  }
 }
 
 .sg-button[data-variant="ghost"] {
-  background: transparent;
+  --sg-button: transparent;
   border-color: transparent;
   box-shadow: none;
-  padding: 3px 5px;
+  padding: 0 5px;
 }
 
-.sg-button:is(:hover, [data-popup-open]):not(:disabled),
+.sg-button:is(:hover, [data-popup-open]):not(:disabled) {
+  --sg-button: var(--sg-highlight);
+}
+
 .sg-item:is([data-highlighted], :hover):not([data-disabled]) {
   background: var(--sg-highlight);
 }
 
 .sg-button[data-variant="primary"]:enabled {
-  background: var(--sg-primary);
+  --sg-button: var(--sg-primary);
+  border-color: var(--sg-primary);
   color: var(--sg-background);
+}
+
+.sg-button[data-variant="primary"]:enabled:hover {
+  --sg-button: color-mix(in srgb, var(--sg-primary) 86%, var(--sg-fg));
 }
 
 .sg-button[data-variant="danger"],
@@ -119,10 +152,17 @@
   width: 178px;
   min-height: 0;
   padding: 0;
+  background: transparent;
   color: var(--sg-foreground);
   border: none;
   box-shadow: none;
   outline: none;
+}
+
+.sg-popup .sg-input-wrap {
+  border-color: transparent;
+  border-radius: var(--sg-radius-full);
+  background: var(--sg-fill);
 }
 
 .sg-input {
@@ -165,11 +205,14 @@
   align-items: center;
   justify-content: center;
   vertical-align: middle;
-  border: 1px solid var(--sg-muted);
-  width: 16px;
-  height: 16px;
+  border: 1px solid
+    color-mix(in srgb, var(--sg-muted) 65%, var(--sg-background));
+  width: var(--sg-icon-size);
+  height: var(--sg-icon-size);
   border-radius: var(--sg-radius-sm);
-  --sg-icon-md: 13px;
+  background: transparent;
+  padding: 0;
+  --sg-icon-md: calc(var(--sg-icon-size) - 3px);
 }
 
 .sg-checkbox > span {
@@ -184,27 +227,28 @@
 }
 
 .sg-switch {
-  width: 32px;
-  height: 18px;
+  width: 40px;
+  height: 22px;
   padding: 2px;
-  border-radius: 16px;
+  border-radius: var(--sg-radius-full);
   justify-content: flex-start;
+  border-color: var(--sg-muted);
   background: var(--sg-muted);
 }
 
 .sg-thumb {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
+  width: 22px;
+  height: 16px;
+  border-radius: var(--sg-radius-full);
   background: var(--sg-background);
 }
 
 .sg-switch[data-checked] .sg-thumb {
-  transform: translateX(14px);
+  transform: translateX(calc(12px * var(--sg-flip)));
 }
 
 .sg-label {
-  margin-right: auto;
+  margin-inline-end: auto;
   cursor: pointer;
 }
 
@@ -221,21 +265,35 @@
 .sg-popup,
 .sg-dialog {
   box-sizing: border-box;
-  padding: 4px;
+  padding: 5px;
   min-width: min(92vw, max(144px, var(--anchor-width, 0px)));
   max-width: min(92vw, 480px);
   max-height: min(80vh, var(--available-height, 80vh));
   overflow: auto;
   overscroll-behavior: contain;
   border: 1px solid var(--sg-border);
-  border-radius: var(--sg-radius-lg);
-  background: var(--sg-background);
+  /* Concentric with the items inside. */
+  border-radius: calc(var(--sg-radius-md) + 5px);
+  background: var(--sg-glass);
   color: var(--sg-foreground);
   box-shadow: var(--sg-shadow);
+  backdrop-filter: blur(24px) saturate(1.8);
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .sg-root {
+    --sg-glass: var(--sg-background);
+  }
+}
+
+@media (prefers-contrast: more) {
+  .sg-root {
+    --sg-border: var(--sg-muted);
+  }
 }
 
 .sg-panel {
-  padding: 12px;
+  padding: 14px;
   min-width: min(215px, 90vw);
 }
 
@@ -249,11 +307,26 @@
 }
 
 .sg-item[data-selected] > :last-child:not(:first-child) {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .sg-item[data-selected] {
   font-weight: 600;
+}
+
+.sg-separator {
+  height: 1px;
+  margin: 5px 9px;
+  background: var(--sg-border);
+}
+
+.sg-count {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  color: var(--sg-muted);
+  font-size: var(--sg-font-size-sm);
+  font-weight: 500;
 }
 
 .sg-select {
@@ -276,7 +349,8 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  padding: 20px;
+  border-radius: calc(var(--sg-radius-lg) + 4px);
+  padding: 22px;
   width: min(380px, 92vw);
 }
 
@@ -289,27 +363,46 @@
   justify-content: flex-end;
 }
 
+.sg-tip[popover] {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  border: 0;
+  max-width: min(320px, 90vw);
+  width: max-content;
+  overflow: visible;
+  color: var(--sg-background);
+  box-shadow: var(--sg-shadow);
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: pre-line;
+  pointer-events: none;
+}
+
+.sg-tip[popover]:not([data-placed]) {
+  visibility: hidden;
+}
+
 .sg-tip {
-  background: var(--sg-primary);
+  background: var(--sg-fg);
   color: var(--sg-background);
   border-radius: var(--sg-radius-md);
   padding: 4px 8px;
   font-size: var(--sg-text-xs);
 }
 
-.sg-progress {
-  accent-color: var(--sg-accent);
-}
-
 .sg-line {
   min-width: 0;
 }
 
-.sg-panel .sg-line > .sg-button:first-child {
-  margin-inline-end: auto;
+.sg-panel
+  .sg-line
+  > .sg-button[data-variant="ghost"]:first-child:not(.sg-square) {
+  flex: 1;
+  justify-content: flex-start;
   overflow-wrap: anywhere;
   white-space: normal;
-  text-align: left;
+  text-align: start;
 }
 
 .sg-panel .sg-line {

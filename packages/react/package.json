@@ -10,6 +10,15 @@
   "sideEffects": [
     "**/*.css"
   ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "plugins": [
+        "./dist/plugins.d.ts"
+      ]
+    }
+  },
   "exports": {
     ".": "./dist/index.js",
     "./plugins": "./dist/plugins.js",

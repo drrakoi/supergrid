@@ -23,6 +23,8 @@ export function createFormatters(locale = "en-GB", currency = "USD") {
       style: type === "percentage" ? "percent" : code ? "currency" : "decimal",
       currency: code,
       minimumFractionDigits: type === "decimal" ? 2 : undefined,
+      // The same number of digits in every row keeps the points in line.
+      maximumFractionDigits: type === "decimal" ? 2 : undefined,
     });
   });
   const dates = cached((key) => {

@@ -1,0 +1,65 @@
+/*
+ * Right to left. Most rules use start and end, which mirror by themselves.
+ * This file holds what cannot, and `--sg-flip` turns transforms around.
+ */
+.sg-root[data-dir="rtl"] {
+  --sg-flip: -1;
+  text-align: right;
+}
+
+/*
+ * Every text keeps its own order. Otherwise "15 Jan 2026" or "-5" in an Arabic
+ * table would come out turned around.
+ */
+.sg-root[data-dir="rtl"] ::placeholder,
+.sg-root[data-dir="rtl"]
+  :where(td, span, b, small, strong, p, a, button, input, label, h2, h3, dd) {
+  unicode-bidi: plaintext;
+}
+
+/* An English placeholder or search still starts next to the icon. */
+.sg-root[data-dir="rtl"] :where(input),
+.sg-root[data-dir="rtl"] ::placeholder {
+  text-align: right;
+}
+
+[data-dir="rtl"] .sg-icon[data-flip] {
+  scale: -1 1;
+}
+
+[data-dir="rtl"] .sg-rail {
+  transform: scaleX(-1);
+}
+
+[data-dir="rtl"] .sg-field > span:not(.sg-icon) {
+  text-align: right;
+}
+
+/* The icon goes on the inner side of the label, which is now the other one. */
+[data-dir="rtl"] .sg-table th[data-align="right"] > .sg-header,
+[data-dir="rtl"] .sg-table th[data-align="right"] .sg-sort,
+[data-dir="rtl"] .sg-cell-line[data-align="right"] {
+  flex-direction: row;
+}
+
+[data-dir="rtl"] .sg-table th[data-align="left"] > .sg-header,
+[data-dir="rtl"] .sg-table th[data-align="left"] .sg-sort,
+[data-dir="rtl"] .sg-cell-line[data-align="left"] {
+  flex-direction: row-reverse;
+}
+
+[data-dir="rtl"] .sg-table th[data-align="right"] .sg-sort {
+  margin-inline: -6px 0;
+}
+
+[data-dir="rtl"] .sg-table th[data-align="left"] .sg-sort {
+  margin-inline: 0 -6px;
+}
+
+[data-dir="rtl"] .sg-table td[data-edge*="l"] {
+  --sg-edge-l: inset -1.5px 0 var(--sg-accent);
+}
+
+[data-dir="rtl"] .sg-table td[data-edge*="r"] {
+  --sg-edge-r: inset 1.5px 0 var(--sg-accent);
+}

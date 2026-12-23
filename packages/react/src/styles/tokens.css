@@ -1,72 +1,186 @@
+/*
+ * Content sits in rounded, solid groups. Controls are filled capsules, and
+ * whatever floats above the content is translucent.
+ */
 .sg-root,
 .sg-theme {
   --sg-bg: #fff;
   --sg-fg: #18181b;
-  --sg-surface: #fafafa;
-  --sg-muted: #71717a;
+  --sg-surface: #f7f7f8;
+  --sg-muted: #63636b;
   --sg-border: #e4e4e7;
   --sg-primary: #18181b;
-  --sg-accent: #5144cd;
-  --sg-tint: color-mix(in srgb, var(--sg-accent) 5%, var(--sg-background));
-  --sg-guide: color-mix(in srgb, var(--sg-accent) 32%, var(--sg-background));
+  /* Neutral by default. Set one color to brand selection, focus and links. */
+  --sg-accent: #3f3f46;
   --sg-danger: #c22438;
   --sg-success: #067650;
+  --sg-warning: #8a5300;
+  --sg-info: #1d5fae;
+  --sg-shadow: 0 12px 32px #0000001f, 0 2px 6px #00000014;
+  /* Shadow beside fixed columns. */
+  --sg-edge: #0002;
+  --sg-scrollbar: color-mix(in srgb, var(--sg-foreground) 34%, transparent);
+  --sg-scrollbar-active: color-mix(
+    in srgb,
+    var(--sg-foreground) 58%,
+    transparent
+  );
+
   --sg-font:
     -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  --sg-text-xs: 12px;
-  --sg-text-sm: 13px;
-  --sg-text-md: 14px;
-  --sg-control-sm: 28px;
-  --sg-control-md: 32px;
-  --sg-control-lg: 36px;
-  --sg-icon-sm: 14px;
-  --sg-icon-md: 16px;
-  --sg-icon-lg: 18px;
-  --sg-icon-stroke: 1.75;
-  --sg-radius-sm: 4px;
-  --sg-radius-md: 8px;
-  --sg-radius-lg: 8px;
+  --sg-font-size: 13px;
+  --sg-font-size-sm: 12px;
+  --sg-control-height: 32px;
+  --sg-control-sm: 26px;
+  --sg-icon-size: 16px;
+  --sg-header-height: 34px;
+  --sg-row-compact: 28px;
+  --sg-row-default: 36px;
+  --sg-row-comfortable: 44px;
+  --sg-row-spacious: 56px;
+  --sg-row-height: var(--sg-row-default);
+  --sg-cell-padding: 12px;
+  /* Space above and below text that is taller than the row. */
+  --sg-cell-padding-y: 6px;
+  /* Between controls in a row, and between the rows of a table. */
+  --sg-toolbar-gap: 8px;
+  --sg-gap: 12px;
+
+  --sg-radius-sm: 5px;
+  --sg-radius-md: 10px;
+  --sg-radius-lg: 16px;
+  --sg-radius-full: 999px;
+  --sg-transition: 120ms ease;
   --sg-duration-fast: 100ms;
   --sg-duration-normal: 160ms;
-  --sg-row-height: 40px;
-  --sg-header-height: 40px;
-  --sg-layer-pin: 1;
-  --sg-layer-header: 2;
-  --sg-layer-popup: 40;
-  --sg-layer-backdrop: 50;
-  --sg-layer-dialog: 51;
-  --sg-shadow: 0 4px 12px #0000000d, 0 1px 3px #0000000d;
-  --sg-warning: #915600;
-  --sg-avatar-blue: #325fa8;
-  --sg-avatar-orange: #a44c21;
-  --sg-avatar-green: #13745b;
-  --sg-space: 8px;
-  --sg-cell-padding: 10px;
+
+  /* Derived */
   --sg-background: var(--sg-bg);
   --sg-foreground: var(--sg-fg);
   --sg-radius: var(--sg-radius-lg);
-  --sg-font-size: var(--sg-text-sm);
-  --sg-highlight: color-mix(
-    in srgb,
-    var(--sg-foreground) 6%,
-    var(--sg-background)
-  );
+  --sg-space: var(--sg-toolbar-gap);
+  --sg-text-xs: var(--sg-font-size-sm);
+  --sg-text-sm: var(--sg-font-size);
+  --sg-text-md: 14px;
+  --sg-control-md: var(--sg-control-height);
+  --sg-control-lg: 36px;
+  --sg-icon-sm: 14px;
+  --sg-icon-md: var(--sg-icon-size);
+  --sg-icon-lg: 18px;
+  --sg-icon-stroke: 1.75;
+  /* Translucent, so controls work on any surface. */
+  --sg-fill: color-mix(in srgb, var(--sg-foreground) 6%, transparent);
+  --sg-shade: color-mix(in srgb, var(--sg-foreground) 3%, transparent);
+  --sg-highlight: color-mix(in srgb, var(--sg-foreground) 11%, transparent);
+  --sg-glass: color-mix(in srgb, var(--sg-background) 82%, transparent);
+  --sg-selected: color-mix(in srgb, var(--sg-accent) 10%, var(--sg-background));
+  --sg-tint: color-mix(in srgb, var(--sg-accent) 5%, var(--sg-background));
+  --sg-guide: color-mix(in srgb, var(--sg-accent) 32%, var(--sg-background));
+  --sg-avatar-blue: var(--sg-info);
+  --sg-avatar-orange: var(--sg-warning);
+  --sg-avatar-green: var(--sg-success);
+
+  /* -1 from right to left. */
+  --sg-flip: 1;
+
+  --sg-layer-pin: 1;
+  --sg-layer-header: 2;
+  --sg-layer-floating: 3;
+  --sg-layer-popup: 40;
+  --sg-layer-backdrop: 50;
+  --sg-layer-dialog: 51;
+
   color-scheme: light;
   background: var(--sg-background);
   color: var(--sg-foreground);
   font: var(--sg-font-size)/1.4 var(--sg-font);
   font-variant-numeric: tabular-nums;
-  text-align: left;
+  letter-spacing: normal;
+  text-align: start;
+  text-transform: none;
 }
 
+/*
+ * Continuous corners start their curve earlier and look tighter, so they get a
+ * larger radius. Other browsers keep the plain one.
+ */
+@supports (corner-shape: squircle) {
+  .sg-root,
+  .sg-theme {
+    --sg-radius-sm: 7px;
+    --sg-radius-md: 15px;
+    --sg-radius-lg: 24px;
+  }
+}
+
+/*
+ * Density scales the whole table: text, controls, icons and every gap. The
+ * default is repeated because a nested table must not keep the outer values.
+ */
 .sg-root.compact {
-  --sg-row-height: 36px;
+  --sg-font-size: 12px;
+  --sg-font-size-sm: 11px;
+  --sg-control-height: 26px;
+  --sg-control-sm: 20px;
+  --sg-icon-size: 14px;
+  --sg-icon-sm: 12px;
+  --sg-header-height: 28px;
+  --sg-row-height: var(--sg-row-compact);
+  --sg-cell-padding: 8px;
+  --sg-cell-padding-y: 5px;
+  --sg-toolbar-gap: 6px;
+  --sg-gap: 8px;
+}
+
+.sg-root.default {
+  --sg-font-size: 13px;
+  --sg-font-size-sm: 12px;
+  --sg-control-height: 32px;
+  --sg-control-sm: 26px;
+  --sg-icon-size: 16px;
+  --sg-icon-sm: 14px;
+  --sg-header-height: 34px;
+  --sg-row-height: var(--sg-row-default);
+  --sg-cell-padding: 12px;
+  --sg-cell-padding-y: 6px;
+  --sg-toolbar-gap: 8px;
+  --sg-gap: 12px;
 }
 
 .sg-root.comfortable {
-  --sg-row-height: 52px;
+  --sg-font-size: 13px;
+  --sg-font-size-sm: 12px;
+  --sg-control-height: 34px;
+  --sg-control-sm: 28px;
+  --sg-icon-size: 16px;
+  --sg-icon-sm: 14px;
+  --sg-header-height: 38px;
+  --sg-row-height: var(--sg-row-comfortable);
+  --sg-cell-padding: 14px;
+  --sg-cell-padding-y: 8px;
+  --sg-toolbar-gap: 8px;
+  --sg-gap: 14px;
 }
 
 .sg-root.spacious {
-  --sg-row-height: 66px;
+  --sg-font-size: 14px;
+  --sg-font-size-sm: 13px;
+  --sg-control-height: 38px;
+  --sg-control-sm: 30px;
+  --sg-icon-size: 18px;
+  --sg-icon-sm: 16px;
+  --sg-header-height: 44px;
+  --sg-row-height: var(--sg-row-spacious);
+  --sg-cell-padding: 18px;
+  --sg-cell-padding-y: 12px;
+  --sg-toolbar-gap: 10px;
+  --sg-gap: 18px;
+}
+
+/* Fingers need more room than a pointer. */
+@media (pointer: coarse) {
+  .sg-root:is(.compact, .default, .comfortable, .spacious) {
+    --sg-control-height: 40px;
+    --sg-control-sm: 32px;
+  }
 }

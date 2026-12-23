@@ -21,8 +21,13 @@
     animation: sg-pulse 1s ease infinite alternate;
   }
 
+  .sg-skeleton-line {
+    animation: sg-pulse 1s ease var(--sg-delay, 0s) infinite alternate;
+  }
+
   .sg-popup {
-    animation: sg-in var(--sg-duration-fast) ease-out;
+    animation: sg-in var(--sg-duration-normal) cubic-bezier(0.2, 0.9, 0.3, 1);
+    transform-origin: var(--transform-origin, top);
   }
 }
 
@@ -34,12 +39,13 @@
 
 @keyframes sg-pulse {
   to {
-    opacity: 0.4;
+    opacity: 0.5;
   }
 }
 
 @keyframes sg-in {
   from {
     opacity: 0;
+    scale: 0.96;
   }
 }

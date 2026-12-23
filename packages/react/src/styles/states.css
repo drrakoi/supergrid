@@ -1,0 +1,150 @@
+.sg-state {
+  /* Stays centered in view while a wide table scrolls sideways. */
+  position: sticky;
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: calc(100cqi - var(--sg-frame));
+  padding: 48px 16px;
+  text-align: center;
+}
+
+/* Dashed rows that fade out, where the real ones will be. */
+.sg-ghosts {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(var(--sg-background) 0 0) 0 0 / 0 0,
+    repeating-linear-gradient(
+      90deg,
+      var(--sg-border) 0 5px,
+      transparent 5px 10px
+    );
+  mask:
+    repeating-linear-gradient(
+      transparent 0 calc(var(--sg-row-height) - 1px),
+      #000 calc(var(--sg-row-height) - 1px) var(--sg-row-height)
+    ),
+    radial-gradient(ellipse at center, transparent 25%, #000 90%);
+  mask-composite: intersect;
+}
+
+.sg-state {
+  isolation: isolate;
+}
+
+.sg-state > strong {
+  font-weight: 600;
+}
+
+.sg-state > p {
+  margin: 0;
+  color: var(--sg-muted);
+}
+
+.sg-state > .sg-button {
+  margin-top: 12px;
+}
+
+.sg-state-icon {
+  display: inline-flex;
+  margin-bottom: 8px;
+  border-radius: var(--sg-radius-md);
+  background: var(--sg-fill);
+  padding: 11px;
+  color: var(--sg-muted);
+}
+
+.sg-skeleton-line {
+  display: inline-block;
+  vertical-align: middle;
+  height: 10px;
+  border-radius: var(--sg-radius-sm);
+  background: color-mix(in srgb, var(--sg-foreground) 15%, transparent);
+}
+
+.sg-utility > .sg-skeleton-line {
+  width: var(--sg-icon-size);
+  height: var(--sg-icon-size);
+  opacity: 0.6;
+}
+
+.sg-pagination .sg-skeleton-line {
+  width: 88px;
+}
+
+.sg-table > tbody > tr.sg-skeleton-row:hover {
+  background: var(--sg-background);
+}
+
+.sg-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sg-space);
+  margin-top: var(--sg-gap);
+  border-radius: var(--sg-radius-lg);
+  background: color-mix(in srgb, var(--sg-danger) 10%, transparent);
+  padding: 6px;
+  padding-inline-start: 16px;
+  color: var(--sg-danger);
+}
+
+.sg-notice > .sg-button {
+  color: var(--sg-foreground);
+}
+
+.sg-grid[aria-disabled="true"] {
+  opacity: 0.55;
+}
+
+.sg-missing {
+  color: var(--sg-muted);
+}
+
+/* The editor takes the place of the text, so nothing around it moves. */
+.sg-table td[data-editing] {
+  padding: 0 3px;
+}
+
+.sg-editor {
+  position: relative;
+  display: flex;
+}
+
+.sg-editor > :is(.sg-input, .sg-select) {
+  width: 100%;
+  min-width: 0;
+  min-height: calc(var(--sg-row-height) - 7px);
+  padding-inline: calc(var(--sg-cell-padding) - 4px);
+}
+
+.sg-editor > :is(.sg-input, .sg-select) {
+  --sg-button: var(--sg-background);
+  border-radius: min(var(--sg-radius-md), 10px);
+}
+
+.sg-editor > .sg-input:focus-visible {
+  outline-offset: -1px;
+}
+
+.sg-editor > .sg-input[aria-invalid="true"] {
+  border-color: var(--sg-danger);
+}
+
+.sg-cell-error {
+  position: absolute;
+  top: calc(100% + 4px);
+  inset-inline-start: 0;
+  z-index: var(--sg-layer-popup);
+  border: 1px solid var(--sg-danger);
+  border-radius: var(--sg-radius-sm);
+  background: var(--sg-background);
+  padding: 2px 6px;
+  color: var(--sg-danger);
+  font-size: var(--sg-font-size-sm);
+}

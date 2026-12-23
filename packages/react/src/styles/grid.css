@@ -1,48 +1,89 @@
 .sg-grid {
+  --sg-frame: 2px;
   min-width: 0;
   container: sg / inline-size;
 }
 
+/* An inset group: one rounded shape that clips everything inside. */
 .sg-scroll {
   overflow: auto;
   border: 1px solid var(--sg-border);
-  border-radius: var(--sg-radius);
+  border-radius: var(--sg-radius-lg);
+  background: var(--sg-background);
   scroll-padding-top: var(--sg-header-height);
 }
 
 .sg-table {
   width: 100%;
+  border-collapse: separate;
   border-spacing: 0;
-  white-space: nowrap;
   font: inherit;
   color: inherit;
+  white-space: nowrap;
+}
+
+.sg-table > :is(thead, tfoot) {
+  position: sticky;
+  z-index: var(--sg-layer-header);
+  background: var(--sg-background);
 }
 
 .sg-table > thead {
-  position: sticky;
   top: 0;
-  z-index: var(--sg-layer-header);
-  background: var(--sg-surface);
 }
 
-.sg-table > thead > tr {
+.sg-table > tfoot {
+  bottom: 0;
+}
+
+.sg-table > :is(thead, tfoot) > tr {
   background: inherit;
 }
 
-.sg-table > :is(thead, tbody) > tr > :is(td, th) {
+/* Rows are at least this high, and text never reaches the lines. */
+.sg-table > :is(thead, tbody, tfoot) > tr > :is(td, th) {
   box-sizing: border-box;
-  padding: 0 var(--sg-cell-padding);
   height: var(--sg-row-height);
   border-bottom: 1px solid var(--sg-border);
   background: inherit;
+  padding: var(--sg-cell-padding-y) var(--sg-cell-padding);
   vertical-align: middle;
 }
 
-.sg-table > thead > tr > th {
-  height: var(--sg-header-height);
+.sg-table > thead > tr > :is(td, th) {
   position: relative;
-  text-align: left;
-  font-weight: 500;
+  height: var(--sg-header-height);
+  padding-block: 0;
+  color: var(--sg-muted);
+  font-size: var(--sg-font-size-sm);
+  font-weight: 600;
+  text-align: inherit;
+}
+
+/* The heading above the focused cell. */
+.sg-table > thead > tr > th[data-active],
+.sg-table > thead > tr > th[data-active] .sg-button {
+  color: var(--sg-accent);
+}
+
+.sg-table > thead > tr > th[data-active] {
+  border-bottom-color: var(--sg-accent);
+}
+
+.sg-table > thead > tr.sg-column-groups > :is(td, th) {
+  height: calc(var(--sg-header-height) - 6px);
+  border-bottom: 0;
+}
+
+/* The line covers the columns, and the text stays in view as they scroll. */
+.sg-column-groups > th[scope] {
+  background: linear-gradient(var(--sg-border) 0 0) 50% 100% /
+    calc(100% - 2 * var(--sg-cell-padding)) 1px no-repeat var(--sg-background);
+}
+
+.sg-column-groups > th > span {
+  position: sticky;
+  inset-inline-start: calc(var(--sg-pinned-left, 0px) + var(--sg-cell-padding));
 }
 
 .sg-table > tbody > tr {
@@ -53,42 +94,204 @@
   border-bottom: 0;
 }
 
-.sg-table > :is(thead, tbody) > tr > .sg-utility {
-  width: 38px;
-  padding-inline: 5px;
-  text-align: center;
+.sg-table > tfoot > tr > td {
+  border-top: 1px solid var(--sg-muted);
+  border-bottom: 0;
+  font-weight: 650;
 }
 
-.sg-table > :is(thead, tbody) > tr > .sg-utility:first-child {
-  padding-inline-start: 9px;
+.sg-table > tfoot small {
+  color: var(--sg-muted);
+  font-size: var(--sg-font-size-sm);
+  font-weight: 400;
 }
 
-.sg-table > :is(thead, tbody) > tr > .sg-utility:last-child {
-  padding-inline-end: 10px;
+/*
+ * Row controls shrink to their content, so every gap in front of the first data
+ * column equals the cell padding.
+ */
+.sg-table > :is(thead, tbody, tfoot) > tr > .sg-utility {
+  width: 1px;
+  padding: 0;
+  padding-inline-start: var(--sg-cell-padding);
+  line-height: 0;
 }
 
-.sg-table > :is(thead, tbody) > tr > [data-pin] {
+.sg-table > :is(thead, tbody) > tr > .sg-utility > * {
+  vertical-align: top;
+}
+
+/* The icon is inset within its button. Line the icon up with the padding. */
+.sg-table > :is(thead, tbody) > tr > .sg-actions {
+  padding-inline: 0 calc(var(--sg-cell-padding) - 6px);
+}
+
+.sg-table > :is(thead, tbody, tfoot) > tr > [data-pin] {
   position: sticky;
   z-index: var(--sg-layer-pin);
 }
 
-.sg-table [data-pin="left"] {
-  box-shadow: 1px 0 var(--sg-border);
+.sg-table td[data-clipped] {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.sg-table [data-pin="right"] {
-  box-shadow: -1px 0 var(--sg-border);
+/* Widths are held while rows scroll in, so longer text is cut off. */
+.sg-table[data-fixed] {
+  table-layout: fixed;
+}
+
+:where(.sg-table[data-fixed] > :is(tbody, tfoot) > tr > td:not(.sg-details)) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sg-table > tbody > tr > td:has(> .sg-editor) {
+  overflow: visible;
+}
+
+/* A value that updates in place. The tint is a pill, not the whole cell. */
+.sg-live {
+  display: inline-block;
+  border-radius: 6px;
+  margin: -2px -5px;
+  padding: 2px 5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sg-live:has(> .sg-spark) {
+  display: block;
+  margin-block: 0;
+  padding-block: 0;
+}
+
+.sg-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  vertical-align: middle;
+}
+
+.sg-meter > i {
+  position: relative;
+  width: 72px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--sg-fill);
+}
+
+.sg-meter > i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--sg-accent);
+  transform: translateX(
+    calc(var(--sg-flip) * (-100% + 100% * var(--sg-share)))
+  );
+}
+
+.sg-meter > span {
+  min-width: 4ch;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.sg-spark {
+  display: block;
+  overflow: visible;
+  color: var(--sg-success);
+}
+
+.sg-spark[data-trend="down"] {
+  color: var(--sg-danger);
+}
+
+.sg-spark > path:first-child {
+  fill: currentColor;
+  opacity: 0.1;
+}
+
+.sg-spark > path:last-child {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* Only a width chosen by the user may cut a header short. */
+.sg-table th[data-clipped] .sg-header-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sg-table td[data-clipped]:has(.sg-editor) {
+  overflow: visible;
+}
+
+/* Too little room: first the right side lets go, then all but the controls. */
+.sg-table[data-pins-released]
+  > :is(thead, tbody, tfoot)
+  > tr
+  > [data-pin="right"]:not(.sg-utility),
+.sg-table[data-pins-released="all"]
+  > :is(thead, tbody, tfoot)
+  > tr
+  > [data-pin]:not(.sg-utility) {
+  position: relative;
+  inset: auto !important;
+  z-index: auto;
+}
+
+/* The last fixed cell gets an edge once something scrolls beneath it. */
+.sg-scroll[data-more-left]
+  > .sg-table:not([data-pins-released="all"])
+  > :is(thead, tbody, tfoot)
+  > tr
+  > [data-pin="left"]:has(+ :not([data-pin="left"])),
+.sg-scroll[data-more-left]
+  > .sg-table[data-pins-released="all"]
+  > :is(thead, tbody, tfoot)
+  > tr
+  > .sg-utility[data-pin="left"]:has(+ :not(.sg-utility)) {
+  box-shadow:
+    calc(1px * var(--sg-flip)) 0 var(--sg-border),
+    calc(6px * var(--sg-flip)) 0 8px -6px var(--sg-edge);
+}
+
+.sg-scroll[data-more-right]
+  > .sg-table:not([data-pins-released])
+  > :is(thead, tbody, tfoot)
+  > tr
+  > :not([data-pin="right"])
+  + [data-pin="right"],
+.sg-scroll[data-more-right]
+  > .sg-table[data-pins-released]
+  > :is(thead, tbody, tfoot)
+  > tr
+  > .sg-utility[data-pin="right"] {
+  box-shadow:
+    calc(-1px * var(--sg-flip)) 0 var(--sg-border),
+    calc(-6px * var(--sg-flip)) 0 8px -6px var(--sg-edge);
 }
 
 .sg-table th > i {
   position: absolute;
-  right: -4px;
+  inset-inline-end: -4px;
   top: 0;
   height: 100%;
   width: 9px;
   cursor: col-resize;
   touch-action: none;
   z-index: 1;
+}
+
+/* Past the edge it would make the table scroll a little further. */
+.sg-table th:last-child > i {
+  inset-inline-end: 0;
 }
 
 .sg-table th > i::after {
@@ -107,61 +310,175 @@
 }
 
 .sg-table > tbody > tr:hover,
-.sg-grid.striped > .sg-scroll > .sg-table > tbody > tr:nth-child(even) {
+.sg-grid.striped
+  > .sg-frame
+  > .sg-scroll
+  > .sg-table
+  > tbody
+  > tr:nth-child(even) {
   background: var(--sg-surface);
 }
 
 .sg-grid .sg-table > tbody > tr[aria-selected="true"] {
-  background: color-mix(in srgb, var(--sg-accent) 7%, var(--sg-background));
+  background: var(--sg-selected);
 }
 
-.sg-grid.bordered > .sg-scroll > .sg-table > tbody > tr > td {
-  border-right: 1px solid var(--sg-border);
+/* Tones */
+
+/* Drawn over the background of the row, so hover and selection show through. */
+.sg-table > :is(thead, tbody) > tr > [data-tone="muted"] {
+  background-image: linear-gradient(var(--sg-shade) 0 0);
 }
 
-.sg-grid.minimal > .sg-scroll {
-  border: none;
+.sg-table > tbody > tr > td[data-tone="muted"] {
+  color: var(--sg-muted);
+}
+
+.sg-table > tbody > tr > td:is([data-tone="success"]) {
+  color: var(--sg-success);
+}
+
+.sg-table > tbody > tr > td[data-tone="warning"] {
+  color: var(--sg-warning);
+}
+
+.sg-table > tbody > tr > td[data-tone="danger"] {
+  color: var(--sg-danger);
+}
+
+.sg-table > tbody > tr > td[data-tone="info"] {
+  color: var(--sg-info);
+}
+
+/* Progress towards a target, drawn along the line below the cell. */
+.sg-table > tbody > tr > td[data-target] {
+  position: relative;
+}
+
+.sg-table > tbody > tr > td[data-target][data-pin] {
+  position: sticky;
+}
+
+.sg-table > tbody > tr > td[data-target]::after {
+  content: "";
+  position: absolute;
+  inset-inline: var(--sg-cell-padding);
+  bottom: 2px;
+  border-radius: var(--sg-radius-full);
+  height: 2px;
+  background: var(--sg-accent);
+  transform: scaleX(var(--sg-progress));
+  transform-origin: calc(50% - 50% * var(--sg-flip));
+}
+
+.sg-table > tbody > tr > td[data-target="met"]::after {
+  background: var(--sg-success);
+}
+
+.sg-table > tbody > tr > td[data-target="over"] {
+  color: var(--sg-warning);
+}
+
+.sg-table > tbody > tr > td[data-target="over"]::after {
+  background: var(--sg-warning);
+}
+
+/* Variants */
+
+.sg-grid.bordered
+  > .sg-frame
+  > .sg-scroll
+  > .sg-table
+  > tbody
+  > tr
+  > td:not(:last-child) {
+  border-inline-end: 1px solid var(--sg-border);
+}
+
+.sg-grid.minimal {
+  --sg-frame: 0px;
+}
+
+.sg-grid.minimal > .sg-frame > .sg-scroll {
+  border: 0;
+  border-radius: 0;
+}
+
+.sg-grid.dashed
+  > .sg-frame
+  > .sg-scroll
+  > .sg-table
+  > tbody
+  > tr:not(:last-child)
+  > td {
+  border-bottom-style: dashed;
 }
 
 .sg-table > tbody > tr > td.sg-details {
+  background: var(--sg-surface);
   padding: 0;
-  background: var(--sg-tint);
   white-space: normal;
 }
 
 .sg-details > .sg-grid {
-  margin: 12px;
-  border-radius: var(--sg-radius);
+  margin: var(--sg-gap);
 }
 
-.sg-tools:not(:has(> :not(.sg-spacer))) {
-  display: none;
-}
+/* Cells */
 
 .sg-person {
   display: inline-flex;
   align-items: center;
-  vertical-align: middle;
-  font-weight: 550;
   gap: 10px;
+  font-weight: 600;
   line-height: 1.3;
+  vertical-align: middle;
 }
 
 .sg-person small {
   display: block;
   color: var(--sg-muted);
-  font-size: var(--sg-text-xs);
+  font-size: var(--sg-font-size-sm);
   font-weight: 400;
-  margin-top: 1px;
+}
+
+/* Two lines do not fit a compact row, so the second moves alongside. */
+.sg-grid.compact
+  > .sg-frame
+  > .sg-scroll
+  > .sg-table
+  > tbody
+  > tr
+  > td
+  > .sg-person
+  > span {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.sg-grid.compact
+  > .sg-frame
+  > .sg-scroll
+  > .sg-table
+  > tbody
+  > tr
+  > td
+  > .sg-person {
+  align-items: baseline;
+  line-height: inherit;
+  vertical-align: baseline;
 }
 
 .sg-avatar {
   --avatar-color: var(--sg-avatar-blue);
   display: inline-grid;
   place-items: center;
-  border-radius: 50%;
-  width: 30px;
-  height: 30px;
+  border-radius: var(--sg-radius-md);
+  width: calc(var(--sg-row-height) - 14px);
+  height: calc(var(--sg-row-height) - 14px);
+  max-width: 32px;
+  max-height: 32px;
   object-fit: cover;
   background: color-mix(in srgb, var(--avatar-color) 12%, var(--sg-background));
   color: var(--avatar-color);
@@ -169,25 +486,23 @@
   font-weight: 600;
 }
 
-.sg-table tr:nth-child(3n) .sg-person b {
+.sg-avatar[data-color="1"] {
   --avatar-color: var(--sg-avatar-orange);
 }
 
-.sg-table tr:nth-child(3n + 2) .sg-person b {
+.sg-avatar[data-color="2"] {
   --avatar-color: var(--sg-avatar-green);
 }
 
-.sg-status:not(:empty) {
-  padding: 24px;
-  text-align: center;
-}
-
 .sg-title {
-  font-size: 24px;
-  line-height: 1.25;
-  letter-spacing: -0.7px;
-  margin: 0 0 4px;
-  font-weight: 650;
+  display: flex;
+  align-items: center;
+  gap: var(--sg-space);
+  font-size: 22px;
+  line-height: 1.3;
+  letter-spacing: -0.5px;
+  margin: 0;
+  font-weight: 700;
 }
 
 .sg-description {
@@ -195,7 +510,6 @@
   color: var(--sg-muted);
 }
 
-.sg-tools,
 .sg-pagination,
 .sg-page-size,
 .sg-page-nav {
@@ -205,33 +519,37 @@
   gap: var(--sg-space);
 }
 
-.sg-tools {
-  padding-block: 16px 12px;
-}
-
-.sg-tools > .sg-spacer {
-  flex: 1;
-}
-
-.sg-tools > .sg-button {
-  gap: 6px;
-}
-
-.sg-tools > .sg-input-wrap {
-  flex: 0 1 224px;
-}
-
-.sg-tools > .sg-input-wrap .sg-input {
-  flex: 1;
-}
-
-.sg-density {
-  text-transform: capitalize;
+.sg-header {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  vertical-align: middle;
 }
 
 .sg-sort {
-  margin-inline: -6px;
-  gap: 6px;
+  min-width: 0;
+  min-height: 24px;
+  margin-inline-start: -6px;
+  padding-inline: 5px;
+  gap: 4px;
+}
+
+/* A heading that does not sort looks like the others. */
+.sg-header > .sg-header-label:not(:only-child) {
+  margin-inline-end: 5px;
+}
+
+.sg-header > .sg-header-label {
+  font-weight: 500;
+}
+
+.sg-header > .sg-column-menu {
+  width: 20px;
+  min-height: 24px;
+  margin-inline: -4px;
+}
+
+.sg-header .sg-icon {
   --sg-icon-md: var(--sg-icon-sm);
 }
 
@@ -239,24 +557,66 @@
   opacity: 1;
 }
 
-.sg-sort .sg-icon,
+.sg-header .sg-icon,
 .sg-utility .sg-square {
   color: var(--sg-muted);
 }
 
-.sg-table th[aria-sort] .sg-icon,
+.sg-header [data-sorted] .sg-icon,
+.sg-column-menu:is(:hover, [data-popup-open]) .sg-icon,
 .sg-utility .sg-square:hover {
   color: var(--sg-foreground);
 }
 
+/* Keep the label flush with the values below it. */
+.sg-table th[data-align="right"] > .sg-header {
+  flex-direction: row-reverse;
+}
+
+.sg-table th[data-align="right"] .sg-sort {
+  flex-direction: row-reverse;
+  margin-inline: 0 -6px;
+}
+
+/* Groups */
+
+.sg-table > tbody > tr.sg-group {
+  background: var(--sg-surface);
+}
+
+.sg-table > tbody > tr.sg-group > td {
+  font-weight: 600;
+}
+
+/* Stays readable while the columns scroll sideways. */
+.sg-group-title {
+  position: sticky;
+  inset-inline-start: var(--sg-cell-padding);
+  display: flex;
+  width: max-content;
+  align-items: center;
+  gap: var(--sg-cell-padding);
+}
+
+.sg-group-title > .sg-expander {
+  width: 18px;
+  min-height: 18px;
+}
+
+.sg-priority {
+  margin-inline-start: 4px;
+  font-size: 11px;
+  color: var(--sg-muted);
+}
+
 .sg-pagination {
-  gap: 24px;
-  margin-top: 14px;
+  gap: 12px 24px;
+  margin-top: var(--sg-gap);
   font-weight: 500;
 }
 
 .sg-pagination > span:first-child {
-  margin-right: auto;
+  margin-inline-end: auto;
   color: var(--sg-muted);
   font-weight: 400;
 }
@@ -270,28 +630,7 @@
 }
 
 .sg-page-nav .sg-square {
-  width: var(--sg-control-md);
-  height: var(--sg-control-md);
-  border-color: var(--sg-border);
-}
-
-.sg-bulk {
-  flex-wrap: wrap;
-  padding: 5px 8px;
-  margin-bottom: 8px;
-  background: var(--sg-tint);
-  border: 1px solid var(--sg-guide);
-  border-radius: var(--sg-radius-md);
-}
-
-.sg-bulk > .sg-button:first-child {
-  color: var(--sg-accent);
-  margin-inline-end: auto;
-}
-
-.sg-bulk > .sg-button {
-  min-height: var(--sg-control-sm);
-  font-size: var(--sg-text-xs);
+  width: var(--sg-control-sm);
 }
 
 .sg-grid:fullscreen {
@@ -314,48 +653,22 @@
   }
 }
 
-@container sg (max-width:820px) {
-  .sg-tools > .sg-input-wrap {
-    flex-basis: 100%;
-  }
-
-  .sg-tools > .sg-spacer {
-    display: none;
-  }
-
+@container sg (max-width:640px) {
   .sg-pagination {
     gap: 12px;
   }
-}
 
-@container sg (max-width:640px) {
   .sg-page-nav {
     width: 100%;
   }
 
   .sg-page-nav > span {
-    margin-right: auto;
+    margin-inline-end: auto;
   }
 
-  .sg-tools {
-    gap: 6px;
-  }
-
-  .sg-tools > .sg-button {
-    flex: 1 1 28%;
-    padding-inline: 5px;
-  }
-
-  .sg-title {
-    font-size: 22px;
-  }
-
-  .sg-pagination {
-    padding-bottom: 8px;
-  }
-
-  .sg-page-size .sg-select {
-    min-width: 60px;
+  /* The select keeps its accessible name. */
+  .sg-page-size > span {
+    display: none;
   }
 }
 
@@ -364,27 +677,9 @@
     --sg-cell-padding: 8px;
   }
 
-  .sg-table > :is(thead, tbody) > tr > .sg-utility {
-    padding-inline: 3px;
-    width: 32px;
-  }
-
-  .sg-person {
-    gap: 7px;
-  }
-
-  .sg-person .sg-avatar {
-    width: 26px;
-    height: 26px;
-  }
-
   .sg-person small {
-    max-width: clamp(115px, 43cqi, 196px);
+    max-width: clamp(115px, 40cqi, 196px);
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-
-  .sg-badge {
-    padding-inline: 6px;
   }
 }

@@ -7,8 +7,10 @@ export function initial<T>(size = 10): State<T> {
     search: "",
     sort: null,
     filters: [],
+    join: "and",
     selected: [],
     expanded: [],
+    collapsed: [],
     hidden: [],
     order: [],
     widths: {},
@@ -25,6 +27,8 @@ export function freeze<T>(s: State<T>) {
     Object.freeze(s.sort.secondary);
   }
   for (const item of [...s.filters, ...s.changes]) Object.freeze(item);
+  for (const { value } of s.filters)
+    if (Array.isArray(value)) Object.freeze(value);
   for (const [, patch] of s.changes) Object.freeze(patch);
   for (const v of Object.values(s))
     if (typeof v === "object" && v) Object.freeze(v);

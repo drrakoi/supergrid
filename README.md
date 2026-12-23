@@ -98,7 +98,7 @@ Vitest uses `*.test.ts` and `*.test.tsx`. Playwright uses `tests/**/*.spec.ts` a
 | `pnpm build:packages`                    | JavaScript and TypeScript declarations in each package's `dist/` directory |
 | `pnpm build`                             | Package builds and the production playground in `apps/playground/dist/`    |
 | `pnpm exec vite preview apps/playground` | Local preview of the last production playground build                      |
-| `pnpm build:wasm`                        | Rust binary at `packages/wasm/dist/supergrid.wasm`                         |
+| `pnpm build:wasm`                        | Rust code compiled into `packages/wasm/src/binary.ts`                      |
 
 To time and validate a 100,000-row numeric sort in the TypeScript core, run the smoke benchmark.
 
@@ -107,9 +107,20 @@ pnpm build:packages
 node apps/benchmarks/run.mjs
 ```
 
-### Optional Rust/WASM sorting
+### Rust for large tables
 
-With a rustup-managed Rust toolchain, install the formatter and WebAssembly target, then build the binary.
+`@supergrid/wasm` filters, searches, sorts and totals rows in Rust. The compiled code is part of the package, so apps need no extra file and no Rust.
+
+```tsx
+import { createFeed } from "@supergrid/core";
+import { rustIndex } from "@supergrid/wasm";
+
+const feed = createFeed(machines, { index: rustIndex() });
+```
+
+Use `rustIndex()` for [live data](apps/documentation/supertable.md#live-data). For a large table that is not live, pass `wasmEngine()` as the `engine` prop. It sorts `number`, `decimal` and `currency` columns in a worker.
+
+You need Rust only to change [packages/wasm/src/lib.rs](packages/wasm/src/lib.rs). With a toolchain managed by rustup, run these commands and commit the new `binary.ts`.
 
 ```sh
 rustup component add rustfmt
@@ -117,14 +128,12 @@ rustup target add wasm32-unknown-unknown
 pnpm build:wasm
 ```
 
-Serve `packages/wasm/dist/supergrid.wasm` at `/supergrid.wasm` or pass its URL to `wasmEngine(url)` from `@supergrid/wasm`. Pass the resulting engine to the grid's `engine` prop and declare numeric columns as `number`, `decimal` or `currency`. Each sort starts a worker, so benchmark your own workload before enabling it.
+## Use SuperTable
 
-## Use the React grid
-
-The playground uses workspace packages. The React package requires React and React DOM 18 or later. Import the stylesheet once in your app.
+`SuperTable` is a data table for admin screens. The React package requires React and React DOM 18 or later. Import the stylesheet once in your app.
 
 ```tsx
-import { Grid, defineColumns } from "@supergrid/react";
+import { SuperTable, defineColumns } from "@supergrid/react";
 import "@supergrid/react/styles.css";
 
 const customers = [{ id: 1, name: "Ada", balance: 1250, joined: "2026-01-20" }];
@@ -136,52 +145,42 @@ const columns = defineColumns<(typeof customers)[number]>([
 ]);
 
 export function Customers() {
-  return <Grid data={customers} columns={columns} selectable editable />;
+  return <SuperTable data={customers} columns={columns} selection editable />;
 }
 ```
 
-### Controls and icons
+Search, sorting and pagination are on by default. See the [SuperTable guide](apps/documentation/supertable.md) for the toolbar, filters, timesheets, server data, editing, table states and theming. The playground has five pages: a [timesheet](apps/playground/timesheet.tsx), a [shared sheet](apps/playground/sheet.tsx), [live data](apps/playground/live.tsx), [customers](apps/playground/main.tsx) and [table states](apps/playground/states.tsx).
 
-Import `@supergrid/react/styles.css` once. The React package uses Base UI for accessible interactions and Lucide for its default icons. The UI kit is internal. Use grid props and slots for customization.
+### Add it to another project
 
-```tsx
-<Grid
-  data={customers}
-  columns={columns}
-  toolbar={{ columns: true, density: true, sort: true, views: true }}
-  filterable={{ mode: "advanced" }}
-  exportable
-  reorderable
-  icons={{ search: MySearchIcon }}
-  actionMode="hybrid"
-  actions={[
-    { label: "Edit", icon: "edit", onClick: editCustomer },
-    { label: "Open profile", icon: MyProfileIcon, onClick: openProfile },
-  ]}
-/>
+The packages are not on npm yet. Build them, pack them, and install the files in your project. `@supergrid/wasm` is optional.
+
+```sh
+pnpm build:packages
+pnpm --filter "./packages/*" exec pnpm pack
 ```
 
-Supply your own icon components and action callbacks in this example. See the [icon registry](packages/react/src/icons/index.tsx) for built-in names. Hybrid actions open from the row menu or a context click.
+- **Your styles** — The table keeps its layout next to the element styles of Bootstrap and Tailwind. All its class names start with `sg-`.
+- **Your brand** — Set `--sg-accent` and `--sg-primary`. See [Theming](apps/documentation/supertable.md#theming).
+- **Your language** — Pass a dictionary or your translation function as `labels`.
+- **Your markup** — `useTable` gives you the rows, sorting, filters and pages without any markup.
+- **Older TypeScript** — Type declarations also resolve with TypeScript 4.9 and `moduleResolution: "node"`.
 
-- The Sort menu applies columns in the order selected. Remote sources receive tie-breakers in `sort.secondary`. Clicking a column header returns to single-column sorting.
-- Advanced filters combine conditions with AND, including multiple conditions on one column.
-- Views keep column order, visibility, widths, pins, filters, sort, search and page size until the grid unmounts. Saving the same name replaces the previous view.
-- The Export menu downloads the filtered rows as CSV or JSON.
-- Use `theme="light"`, `"dark"` or `"system"`. Overlays and nested grids inherit the grid's theme. A nested grid can set its own `theme`. To customize one instance, set `className="customers-grid"` and load your overrides after the grid stylesheet.
+### Existing `Grid` code
 
-```css
-.sg-root.customers-grid {
-  --sg-accent: #1d4ed8;
-  --sg-radius-md: 8px;
-  --sg-cell-padding: 16px;
-}
-```
+`Grid` keeps its props and renders `SuperTable`. A few things look or behave differently:
 
-Pin columns with `pinned: "left"` or `pinned: "right"`. The default header supplies the widths for pinned cells. Keep enough space between pinned groups for scrolling on small screens.
-
-The grid uses separate z-index values for pinned cells, sticky headers, bulk actions, popups, backdrops and dialogs. Override the `--sg-layer-*` variables on your grid when integrating with an application that has its own stacking order.
-
-See the [CSS tokens](packages/react/src/styles/tokens.css) and [playground](apps/playground/main.tsx) for the full configuration.
+- Columns, Density and Views are now sections of one View menu.
+- Filters open the condition builder. Applied filters appear in a row under the toolbar.
+- The header checkbox selects the current page. The selection bar offers every matching row. `grid.selectAll()` still selects every loaded row.
+- Rows are at least 28, 44 and 56 pixels high in the compact, comfortable and spacious densities. They were 36, 52 and 66. Density also changes text, controls and spacing.
+- Checkboxes, the details toggle and the row action menu stay fixed while columns scroll.
+- The `grouping` plugin shows group headers. It used to set the sort order only.
+- The table is a rounded group with capsule buttons and tinted badges. The dark theme is close to black.
+- `user` columns show no initials or picture unless you set `avatar`.
+- Enter saves an edit and moves down. Tab saves and moves sideways.
+- `--sg-accent` is neutral. Set it to your brand color.
+- Columns with `options` and boolean columns edit through a list. Arrays and objects are no longer editable as text.
 
 ### Cell formatting
 
@@ -193,7 +192,7 @@ For custom output use `format: (value, row) => …`. A column's `render` takes p
 
 - Use stable unique IDs or supply `getRowId`. Replace arrays immutably.
 - Remote sources receive one-based pages and an `AbortSignal`. Keep the source function stable across renders.
-- Selection retrieval, aggregates and export operate on loaded data. Exports and aggregates use filtered rows.
+- Aggregates use the filtered rows that are loaded.
 - Editing stores local patches until reset. Use `editable.onSave` for persistence.
 
 ## Releases for maintainers

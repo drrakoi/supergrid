@@ -2,7 +2,10 @@ import { expect, test } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Grid } from "@supergrid/react";
 import { createGrid, processRows } from "@supergrid/core";
-import { Switch, Checkbox } from "../packages/react/src/ui/foundation.js";
+import {
+  Switch,
+  Checkbox,
+} from "../packages/react/src/components/primitives/foundation.js";
 
 test("grid icon overrides and custom action components render on the server", () => {
   const html = renderToStaticMarkup(

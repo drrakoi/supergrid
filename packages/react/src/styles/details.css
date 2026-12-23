@@ -1,178 +1,239 @@
-.sg-grid.dashed > .sg-scroll > .sg-table > tbody > tr:not(:last-child) > td {
-  border-bottom-style: dashed;
-}
-
-.sg-grid.dashed
-  > .sg-scroll
-  > .sg-table
-  > thead
-  > tr
-  > th
-  + th:not(.sg-utility)::before {
-  content: "";
-  position: absolute;
-  inset: 30% auto 30% 0;
-  border-inline-start: 1px dashed var(--sg-border);
-}
-
 .sg-table .sg-utility > .sg-expander {
-  --sg-icon-md: 13px;
-  --sg-icon-stroke: 2.2;
-  border: 1px solid var(--sg-border);
-  border-radius: 5px;
-  min-height: 18px;
+  --sg-icon-md: var(--sg-icon-sm);
   width: 18px;
+  min-height: 18px;
   padding: 0;
-  background: var(--sg-background);
-  vertical-align: middle;
 }
 
-.sg-utility > .sg-expander:is(:hover, [aria-expanded="true"]) {
+.sg-utility > .sg-expander[aria-expanded="true"] {
   color: var(--sg-accent);
-  border-color: var(--sg-guide);
 }
 
-.sg-table > tbody > tr[data-expanded="true"] {
-  background: var(--sg-tint);
-}
-
+/* The row and its details read as one entry. */
 .sg-table > tbody > tr[data-expanded="true"] > td {
-  border-bottom-color: var(--sg-guide);
+  border-bottom-color: transparent;
 }
 
-.sg-table > tbody > tr[data-expanded="true"] > td:first-child {
-  box-shadow: inset 3px 0 var(--sg-accent);
-}
-
+/* Fills the visible width, not the width of the scrolled table. */
 .sg-relations {
   position: sticky;
-  left: 0;
-  box-sizing: border-box;
-  width: calc(100cqi - 2px);
-  padding: 10px 18px 18px 48px;
+  inset-inline-start: 0;
+  width: calc(100cqi - var(--sg-frame));
+  padding: var(--sg-gap) var(--sg-cell-padding) calc(var(--sg-gap) + 4px)
+    calc(var(--sg-cell-padding) * 2 + 18px);
 }
 
-.sg-relations::before {
-  content: "";
-  position: absolute;
-  left: 20px;
-  top: -1px;
-  bottom: 34px;
-  width: 19px;
-  border-left: 1px dashed var(--sg-guide);
-  border-bottom: 1px dashed var(--sg-guide);
-  border-radius: 0 0 0 9px;
-}
-
-.sg-related-controls,
-.sg-relation > h3 {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin: 0 0 10px;
-  color: var(--sg-muted);
-  font-size: var(--sg-text-xs);
-  font-weight: 550;
-}
-
-.sg-related-controls .sg-button {
-  padding: 4px 9px;
-  min-height: 29px;
-  gap: 6px;
-  --sg-icon-md: 15px;
-}
-
-.sg-related-controls .sg-button[aria-selected="true"] {
-  background: var(--sg-background);
-  border-color: var(--sg-guide);
-  color: var(--sg-accent);
-  box-shadow: 0 1px 2px #0001;
-}
-
-.sg-count {
-  display: inline-grid;
-  place-items: center;
-  min-width: 17px;
-  height: 17px;
-  padding: 0 2px;
-  background: var(--sg-highlight);
-  border-radius: 5px;
-  font-size: 11px;
-}
-
-.sg-related-controls > .sg-layout {
-  margin-inline-start: auto;
-  color: var(--sg-foreground);
-}
-
-.sg-related-controls [role="tablist"],
-.sg-related-controls h3 {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-.sg-related-controls h3 {
-  margin: 0;
-  color: var(--sg-accent);
-  font-size: 13px;
-}
-
-.sg-relation + .sg-relation[role="region"] {
-  margin-top: 16px;
-}
-
-.sg-relation > .sg-grid {
-  border-radius: var(--sg-radius);
-  --sg-header-height: 34px;
-  --sg-font-size: var(--sg-text-xs);
-}
-
-.sg-relation > .sg-grid > .sg-scroll {
-  border-color: var(--sg-guide);
-  box-shadow: 0 2px 4px #18105505;
-}
-
-.sg-relation > h3 {
-  color: var(--sg-accent);
-  margin-bottom: 8px;
-}
-
-.sg-relation > .sg-grid:has(> .sg-bulk) {
+/* The nested table is a group of its own on the tinted area. */
+.sg-details .sg-grid {
   background: transparent;
 }
 
-.sg-relation .sg-bulk {
-  background: var(--sg-background);
+/* Dashed branches from the toggle of a row to each row that belongs to it. */
+.sg-rail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: color-mix(in srgb, var(--sg-muted) 70%, var(--sg-background));
+  stroke-width: 1.25;
+  stroke-dasharray: 3 3.5;
+  stroke-linecap: round;
+  pointer-events: none;
 }
 
-.sg-badge[data-tone="info"] {
-  --tone: var(--sg-avatar-blue);
+.sg-rail circle {
+  fill: var(--sg-background);
+  stroke-dasharray: none;
+}
+
+.sg-rail [data-active] {
+  stroke: var(--sg-accent);
+  stroke-dasharray: none;
+}
+
+.sg-rail [data-active] circle {
+  fill: var(--sg-accent);
+}
+
+/* The branches end on top of the border of the table they lead to. */
+.sg-relations > .sg-rail {
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sg-rail {
+    animation: sg-draw 320ms ease-out;
+  }
+}
+
+@keyframes sg-draw {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+/* Details of one cell. A dashed line ties the panel to the cell above. */
+.sg-cell-details {
+  position: sticky;
+  inset-inline-start: 0;
+  display: grid;
+  gap: var(--sg-gap);
+  box-sizing: border-box;
+  width: calc(100cqi - var(--sg-frame));
+  padding: calc(var(--sg-gap) + 6px) var(--sg-cell-padding)
+    calc(var(--sg-gap) + 4px);
+}
+
+.sg-cell-details > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sg-cell-details > header > strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.sg-table > tbody > tr > td[data-open] {
+  position: relative;
+  z-index: var(--sg-layer-pin);
+  outline: 1.25px dashed var(--sg-accent);
+  outline-offset: -3px;
+  border-radius: var(--sg-radius-sm);
+  background-image: linear-gradient(var(--sg-tint) 0 0);
+}
+
+.sg-table > tbody > tr > td[data-open][data-pin] {
+  position: sticky;
+}
+
+.sg-table > tbody > tr > td[data-open]::before {
+  content: "";
+  position: absolute;
+  top: calc(100% - 3px);
+  inset-inline-start: 50%;
+  height: 18px;
+  border-inline-start: 1.25px dashed var(--sg-accent);
+}
+
+.sg-cell-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+/* The toggle leads, so right-aligned numbers stay in line with the heading. */
+.sg-cell-line[data-align="right"] {
+  flex-direction: row-reverse;
+}
+
+.sg-table .sg-cell-toggle {
+  --sg-icon-md: var(--sg-icon-sm);
+  width: 18px;
+  min-height: 18px;
+  margin-inline: -4px 0;
+  color: color-mix(in srgb, var(--sg-muted) 75%, transparent);
+}
+
+/* A toggle in every cell is noise, so only the row in use shows them. */
+@media (hover: hover) {
+  .sg-table
+    > tbody
+    > tr:not(:hover, :focus-within)
+    .sg-cell-toggle:not([aria-expanded="true"]) {
+    opacity: 0;
+  }
+}
+
+.sg-table .sg-cell-toggle:is(:hover, [aria-expanded="true"]),
+.sg-table td:focus-within .sg-cell-toggle {
+  color: var(--sg-accent);
+}
+
+.sg-related-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sg-space);
+}
+
+.sg-related-controls > [role="tablist"] {
+  display: flex;
+  min-width: 0;
+  gap: 4px;
+}
+
+.sg-related-controls .sg-button {
+  --sg-button: transparent;
+  --sg-icon-md: var(--sg-icon-sm);
+  gap: 6px;
+  padding-inline: 12px;
+  color: var(--sg-muted);
+}
+
+.sg-related-controls .sg-button:is(:hover, [aria-selected="true"]) {
+  --sg-button: transparent;
+  color: var(--sg-foreground);
+}
+
+.sg-related-controls [role="tab"][aria-selected="true"] {
+  --sg-button: var(--sg-highlight);
+}
+
+.sg-related-controls > h3,
+.sg-relation > h3 {
+  --sg-icon-md: var(--sg-icon-sm);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--sg-font-size);
+  font-weight: 600;
+}
+
+.sg-relation + .sg-relation[role="region"] {
+  margin-top: 20px;
+}
+
+/* Nested tables without a toolbar still need room below the tabs. */
+.sg-relation > .sg-grid > :is(.sg-frame, .sg-bulk):first-child,
+.sg-relation > :not(.sg-grid, h3) {
+  margin-top: var(--sg-gap);
+}
+
+.sg-relation .sg-details > :not(.sg-relations, .sg-grid) {
+  position: sticky;
+  inset-inline-start: 0;
+  max-width: calc(100cqi - var(--sg-frame));
+}
+
+.sg-nested-status {
+  display: flex;
+  align-items: center;
+  gap: var(--sg-space);
+  padding: 12px 0;
+}
+
+.sg-nested-status > .sg-skeleton {
+  flex: 1;
 }
 
 .sg-relations:has([data-popup-open], .sg-layer, .sg-dialog) {
   z-index: var(--sg-layer-popup);
 }
 
-@container sg (max-width:540px) {
+@container sg (max-width:640px) {
+  .sg-rail {
+    display: none;
+  }
+
   .sg-relations {
-    padding: 8px 9px 12px 16px;
-  }
-
-  .sg-relations::before {
-    left: 7px;
-    width: 6px;
-  }
-
-  .sg-related-controls {
-    gap: 3px;
-  }
-
-  .sg-related-controls .sg-button {
-    padding-inline: 5px;
-    gap: 4px;
+    padding-inline: var(--sg-cell-padding);
   }
 
   .sg-related-controls > .sg-layout .sg-icon {
@@ -181,8 +242,8 @@
 }
 
 @media (pointer: coarse) {
-  .sg-table .sg-utility > .sg-expander {
-    min-height: 25px;
-    width: 25px;
+  .sg-table :is(.sg-utility, .sg-group-title) > .sg-expander {
+    width: 24px;
+    min-height: 24px;
   }
 }

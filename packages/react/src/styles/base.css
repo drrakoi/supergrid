@@ -1,0 +1,75 @@
+/*
+ * Host pages often style bare elements, as Bootstrap and Tailwind do. These
+ * rules win over such styles and lose to every rule below them.
+ */
+.sg-root :where([class^="sg-"], [class*=" sg-"]),
+.sg-root :where([class^="sg-"], [class*=" sg-"])::before,
+.sg-root :where([class^="sg-"], [class*=" sg-"])::after {
+  box-sizing: border-box;
+}
+
+.sg-root :where(h2, h3, p, label, dl, dt, dd, form, table) {
+  margin: 0;
+}
+
+.sg-root :where(h2, h3, b, small, strong) {
+  color: inherit;
+  font-family: inherit;
+  font-variant-numeric: inherit;
+  line-height: inherit;
+}
+
+.sg-root :where(h2, h3) {
+  font-weight: 600;
+}
+
+.sg-root :where(button, input) {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: none;
+}
+
+.sg-root :where(label) {
+  display: inline-block;
+  font-weight: inherit;
+}
+
+.sg-root :where(svg) {
+  display: inline-block;
+  max-width: none;
+}
+
+.sg-root :where(td, th) {
+  border: 0 solid var(--sg-border);
+}
+
+/* Continuous corners, as on Apple platforms. */
+:where(
+  .sg-root,
+  .sg-root [class*="sg-"],
+  .sg-segments > button,
+  .sg-theme .sg-segments
+) {
+  corner-shape: squircle;
+}
+
+/* At full radius a squircle turns boxy. This one stays a capsule. */
+:where(
+  .sg-button,
+  .sg-badge,
+  .sg-chip,
+  .sg-switch,
+  .sg-segments,
+  .sg-segments > button,
+  .sg-tools .sg-input-wrap,
+  .sg-popup .sg-input-wrap,
+  .sg-floating > .sg-bulk-bar
+) {
+  corner-shape: superellipse(1.2);
+}
+
+:where(.sg-spinner) {
+  corner-shape: round;
+}
