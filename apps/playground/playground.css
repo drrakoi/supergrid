@@ -28,6 +28,9 @@ body {
 }
 
 .demo-header strong {
+  display: flex;
+  align-items: center;
+  gap: 9px;
   font-size: 16px;
   font-weight: 700;
 }
@@ -262,5 +265,13 @@ body {
 
   .demo-header strong {
     margin-inline-end: auto;
+  }
+}
+
+/* The logo alone keeps the switches on the same line. */
+@media (max-width: 440px) {
+  .demo-header strong > span {
+    position: absolute;
+    clip-path: inset(50%);
   }
 }

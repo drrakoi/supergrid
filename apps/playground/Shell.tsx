@@ -1,5 +1,7 @@
-import { useState, type ReactNode } from "react";
-import { Segments, type Theme } from "@supergrid/react";
+import { useMemo, useState, type ReactNode } from "react";
+import { GridProvider, Segments, type Theme } from "@supergrid/react";
+
+import logo from "./favicon.svg";
 
 import "@supergrid/react/styles.css";
 import "./playground.css";
@@ -63,6 +65,7 @@ export function Shell({
 }) {
   const [theme, setTheme] = useState(storedTheme);
   const [direction, setDirection] = useState(storedDirection);
+  const config = useMemo(() => ({ theme }), [theme]);
 
   function turn(value: Direction) {
     setDirection(value);
@@ -87,7 +90,10 @@ export function Shell({
   return (
     <div className={`sg-theme demo ${theme}`}>
       <header className="demo-header">
-        <strong>SuperGrid</strong>
+        <strong>
+          <img src={logo} alt="" width={26} height={26} />
+          <span>SuperGrid</span>
+        </strong>
         <nav aria-label="Demos">
           {PAGES.map(({ href, label }) => (
             <a
@@ -114,7 +120,7 @@ export function Shell({
       </header>
       <main>
         <h1 className="sg-sr-only">{title}</h1>
-        {children(theme)}
+        <GridProvider config={config}>{children(theme)}</GridProvider>
       </main>
     </div>
   );

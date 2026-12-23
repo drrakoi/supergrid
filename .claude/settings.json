@@ -44,7 +44,10 @@
       "Bash(python3 /private/tmp/claude-501/s/724604840100/scratchpad/ed2.py)",
       "Bash(git -C . check-ignore packages/wasm/src/binary.ts packages/wasm/target)",
       "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:5173/live.html)",
-      "Bash(python3 /private/tmp/claude-501/s/724604840100/scratchpad/ed4.py)"
+      "Bash(python3 /private/tmp/claude-501/s/724604840100/scratchpad/ed4.py)",
+      "Bash(node phone.mjs)",
+      "Bash(node eng.mjs)",
+      "Bash(node sheetit.mjs p1:440:p-cust,p-sel,p-live p2:900:firefox-sheet,webkit-sheet)"
     ],
     "additionalDirectories": [
       "/Users/kejdiballa/Developer/personal/supergrid/packages/react/src/styles",
