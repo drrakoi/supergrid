@@ -57,6 +57,7 @@ export const TEXTS = [
   "Unable to save {column}.",
   // Toolbar
   "Table controls",
+  "More actions",
   "Search",
   "Search…",
   "Clear search",

@@ -77,7 +77,8 @@ test.describe("customers", () => {
       .fill("2026-09-29");
     await page.getByLabel("Joined to").fill("2026-09-30");
     await expect(filters(page)).toContainText(
-      "Joined is 29 Sept 2026 – 30 Sept 2026",
+      // Safari writes "Sep".
+      /Joined is 29 Sept? 2026 – 30 Sept? 2026/,
     );
     await page.keyboard.press("Escape");
     await page.getByRole("searchbox").fill("nobody");
@@ -580,7 +581,10 @@ test("spacing follows the density at every width", async ({ page }) => {
       Math.max(...layout.centers) - Math.min(...layout.centers),
       `centers at ${width}`,
     ).toBeLessThan(1);
-    expect(new Set(layout.rightEdges).size, `edges at ${width}`).toBe(1);
+    expect(
+      new Set(layout.rightEdges.map(Math.round)).size,
+      `edges at ${width}`,
+    ).toBe(1);
     expect(layout.cutHeaders).toBe(0);
   }
 });

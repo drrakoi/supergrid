@@ -13,7 +13,12 @@
  */
 .sg-root[data-dir="rtl"] ::placeholder,
 .sg-root[data-dir="rtl"]
-  :where(td, span, b, small, strong, p, a, button, input, label, h2, h3, dd) {
+  :where(td, span, b, small, strong, p, a, button, label, h2, h3, dd) {
+  unicode-bidi: plaintext;
+}
+
+/* Firefox hides the placeholder of an empty field that has this rule. */
+.sg-root[data-dir="rtl"] :where(input:not(:placeholder-shown)) {
   unicode-bidi: plaintext;
 }
 

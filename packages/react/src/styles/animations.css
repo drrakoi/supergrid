@@ -25,6 +25,10 @@
     animation: sg-pulse 1s ease var(--sg-delay, 0s) infinite alternate;
   }
 
+  .sg-floating > .sg-bulk-bar {
+    animation: sg-in var(--sg-duration-normal) cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+
   .sg-popup {
     animation: sg-in var(--sg-duration-normal) cubic-bezier(0.2, 0.9, 0.3, 1);
     transform-origin: var(--transform-origin, top);

@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, type ReactNode } from "react";
 import type { Action } from "../../types.js";
 import { Button, IconButton } from "./foundation.js";
 import { Dropdown, ConfirmDialog, ContextContent } from "./overlays.js";
@@ -10,6 +10,8 @@ export function Actions<T>({
   menu = false,
   context = false,
   compact = false,
+  label,
+  before,
 }: {
   items?: readonly Action<T>[];
   row: T;
@@ -17,6 +19,10 @@ export function Actions<T>({
   context?: boolean;
   /** Show actions that have an icon without their label. */
   compact?: boolean;
+  /** Name of the menu. */
+  label?: string;
+  /** Items at the start of the menu. */
+  before?: ReactNode;
 }) {
   const t = useText();
   const [busy, setBusy] = useState<string>();
@@ -69,7 +75,7 @@ export function Actions<T>({
         </Button>
       );
     });
-  if (!controls.length) return null;
+  if (!controls.length && !before) return null;
 
   return (
     <>
@@ -77,13 +83,17 @@ export function Actions<T>({
         <Dropdown>
           <Dropdown.Trigger>
             <IconButton
-              data-row-actions
+              data-row-actions={label ? undefined : true}
               icon="actions"
-              label={t("Actions")}
+              label={label ?? t("Actions")}
               busy={busy !== undefined}
             />
           </Dropdown.Trigger>
-          <Dropdown.Content>{controls}</Dropdown.Content>
+          <Dropdown.Content>
+            {before}
+            {before && controls.length > 0 && <Dropdown.Separator />}
+            {controls}
+          </Dropdown.Content>
         </Dropdown>
       ) : (
         controls

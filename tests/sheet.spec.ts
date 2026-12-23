@@ -33,16 +33,15 @@ async function drag(page: Page, from: [number, string], to: [number, string]) {
 const clipboard = (page: Page, name: "copy" | "cut" | "paste", text = "") =>
   page.evaluate(
     ([name, text]) => {
-      const clipboardData = new DataTransfer();
-      clipboardData.setData("text/plain", text);
-      document.activeElement!.dispatchEvent(
-        new ClipboardEvent(name, {
-          clipboardData,
-          bubbles: true,
-          cancelable: true,
-        }),
-      );
-      return clipboardData.getData("text/plain");
+      const event = new ClipboardEvent(name, {
+        clipboardData: new DataTransfer(),
+        bubbles: true,
+        cancelable: true,
+      });
+      // Firefox starts the event with empty data of its own.
+      event.clipboardData!.setData("text/plain", text);
+      document.activeElement!.dispatchEvent(event);
+      return event.clipboardData!.getData("text/plain");
     },
     [name, text] as const,
   );

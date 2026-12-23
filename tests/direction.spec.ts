@@ -70,6 +70,8 @@ test("fixed columns, resizing and scrollbars mirror", async ({ page }) => {
 test("scrollbars drag, jump and stay between header and totals", async ({
   page,
 }) => {
+  // Room to drag past the end of the bar.
+  await page.setViewportSize({ width: 1280, height: 1000 });
   await page.goto("http://grid.test/live.html");
   await page.getByRole("button", { name: "Pause" }).click();
   const scroll = page.locator(".sg-scroll");

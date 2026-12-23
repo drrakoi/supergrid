@@ -46,13 +46,13 @@ Editor settings live in [.editorconfig](.editorconfig). Prettier uses [.prettier
 
 ## Test and verify
 
-Install the Chromium headless shell once before the first browser test. Repeat after a Playwright upgrade if the browser executable is missing.
+The browser tests run in Chromium, Firefox and WebKit, the engine of Safari. Install all three once before the first run. Repeat after a Playwright upgrade if a browser is missing.
 
 ```sh
-pnpm exec playwright install chromium --only-shell
+pnpm exec playwright install chromium firefox webkit --only-shell
 ```
 
-On Linux machines missing browser libraries, use `pnpm exec playwright install --with-deps chromium --only-shell` instead.
+On Linux machines missing browser libraries, use `pnpm exec playwright install --with-deps chromium firefox webkit --only-shell` instead.
 
 **Before opening a pull request**, run the same checks as [CI](.github/workflows/checks.yml).
 
@@ -87,6 +87,7 @@ pnpm exec vitest tests --watch --exclude "**/*.spec.ts"
 # Rebuild the playground and run a single browser test file
 pnpm build
 pnpm exec playwright test tests/grid.spec.ts
+pnpm exec playwright test --project=firefox
 ```
 
 Vitest uses `*.test.ts` and `*.test.tsx`. Playwright uses `tests/**/*.spec.ts` and loads the built playground directly. You can leave the dev server stopped. Type-level API examples live in [tests/types.tsx](tests/types.tsx) and run through `pnpm check`.

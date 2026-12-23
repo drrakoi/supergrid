@@ -14,6 +14,15 @@
   gap: var(--sg-toolbar-gap);
 }
 
+.sg-leading,
+.sg-buttons {
+  display: contents;
+}
+
+.sg-few-buttons {
+  display: none;
+}
+
 .sg-total {
   color: var(--sg-muted);
   font-size: var(--sg-text-md);
@@ -429,20 +438,23 @@
   padding-inline: 11px;
 }
 
-/* Always in reach, however far the page has scrolled. */
+/*
+ * Always in reach while the table is on screen. At the end of the table it has
+ * a place of its own, so the last rows are never stuck behind it.
+ */
 .sg-bulk.sg-floating {
-  position: fixed;
-  inset: auto 16px 16px;
+  position: sticky;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   z-index: var(--sg-layer-floating);
   display: flex;
   justify-content: center;
-  margin: 0;
+  margin: var(--sg-gap) 0 0;
   pointer-events: none;
 }
 
-/* The page can scroll far enough to uncover the pagination. */
-.sg-grid:has(> .sg-floating) {
-  padding-bottom: 64px;
+/* The keyboard scrolls a row far enough to clear the bar. */
+.sg-grid:has(> .sg-floating) :where(td, .sg-checkbox, .sg-button) {
+  scroll-margin-bottom: 72px;
 }
 
 .sg-floating > .sg-bulk-bar {
@@ -491,12 +503,13 @@
 
 /* One line on a phone, with room for four actions. */
 @container sg (max-width:480px) {
-  .sg-bulk.sg-floating {
-    inset-inline: 8px;
+  .sg-floating > .sg-bulk-bar {
+    gap: 2px;
+    padding-inline: 13px 5px;
   }
 
-  .sg-floating > .sg-bulk-bar {
-    gap: 4px;
+  .sg-floating > .sg-bulk-bar .sg-button:not(.sg-square) {
+    padding-inline: 7px;
   }
 
   .sg-floating > .sg-bulk-bar > .sg-spacer {
@@ -506,6 +519,61 @@
 
 /* Filters scroll sideways on phones instead of pushing the table down. */
 @container sg (max-width:640px) {
+  .sg-heading-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .sg-heading-actions {
+    display: contents;
+  }
+
+  .sg-heading + .sg-tools {
+    padding-top: 6px;
+  }
+
+  .sg-buttons {
+    display: none;
+  }
+
+  .sg-few-buttons {
+    display: flex;
+    gap: var(--sg-toolbar-gap);
+  }
+
+  .sg-few-buttons .sg-square,
+  .sg-few-buttons .sg-tool {
+    width: var(--sg-control-height);
+    min-height: var(--sg-control-height);
+    padding: 0;
+  }
+
+  .sg-few-buttons .sg-square:not([data-variant="primary"]) {
+    --sg-button: var(--sg-fill);
+  }
+
+  .sg-few-buttons .sg-tool-label {
+    display: none;
+  }
+
+  /* One line that scrolls sideways, like the filters. */
+  .sg-leading {
+    display: flex;
+    flex: 0 0 calc(100% + 8px);
+    order: 1;
+    box-sizing: border-box;
+    align-items: center;
+    gap: var(--sg-toolbar-gap);
+    overflow-x: auto;
+    margin: -4px;
+    padding: 4px;
+    scrollbar-width: none;
+  }
+
+  .sg-leading > * {
+    flex: none;
+  }
+
   .sg-tools {
     flex-wrap: wrap;
   }

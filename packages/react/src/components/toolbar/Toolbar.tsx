@@ -20,7 +20,7 @@ import { Dropdown, Popover } from "../primitives/overlays.js";
 import { ActiveFilters } from "./ActiveFilters.js";
 import { AdvancedFilter } from "./AdvancedFilter.js";
 import { CommandFilter } from "./CommandFilter.js";
-import { ExportMenu } from "./ExportMenu.js";
+import { ExportItems, ExportMenu } from "./ExportMenu.js";
 import { FacetedFilter } from "./FacetedFilter.js";
 import { Search } from "./Search.js";
 import { SortMenu } from "./SortMenu.js";
@@ -105,18 +105,39 @@ export function Toolbar<T extends object, C extends object>({
     modes && modes.length > 1 && !filterSlot ? filters?.switcher : undefined;
   const total = model.server ? model.total : model.rows.length;
 
+  const exports = exporting && {
+    grid,
+    config: exporting,
+    filtered: model.filtered,
+    selected: state.selected.length,
+    loadedOnly: model.server && !exporting.onExport,
+  };
   const buttons = (
     <>
-      {exporting && (
-        <ExportMenu
-          grid={grid}
-          config={exporting}
-          filtered={model.filtered}
-          selected={state.selected.length}
-          loadedOnly={model.server && !exporting.onExport}
+      {exports && <ExportMenu {...exports} />}
+      <Actions items={toolbar.actions} row={undefined} />
+    </>
+  );
+  // On a phone the main action stays next to the title, and one menu holds
+  // the others. CSS shows one of the two, so nothing moves while loading.
+  const main = toolbar.actions?.filter(({ variant }) => variant === "primary");
+  const others = toolbar.actions?.filter(
+    ({ variant }) => variant !== "primary",
+  );
+  const fewButtons = (
+    <>
+      <Actions compact items={main} row={undefined} />
+      {exports && !others?.length ? (
+        <ExportMenu {...exports} />
+      ) : (
+        <Actions
+          menu
+          label={t("More actions")}
+          before={exports && <ExportItems {...exports} prefix />}
+          items={others}
+          row={undefined}
         />
       )}
-      <Actions items={toolbar.actions} row={undefined} />
     </>
   );
   const hasButtons = !!exporting || !!toolbar.actions?.length;
@@ -132,7 +153,7 @@ export function Toolbar<T extends object, C extends object>({
     <>
       {toolbar.title && (
         <header className="sg-heading">
-          <div>
+          <div className="sg-heading-text">
             <h2 className="sg-title">
               {toolbar.title}
               {/* Unknown until the first rows arrive. */}
@@ -147,8 +168,15 @@ export function Toolbar<T extends object, C extends object>({
           {(hasButtons || toolbar.leading || props.room) && (
             <div className="sg-heading-actions">
               <People grid={grid} />
-              {toolbar.leading}
-              {buttons}
+              {toolbar.leading && (
+                <div className="sg-leading">{toolbar.leading}</div>
+              )}
+              {hasButtons && (
+                <>
+                  <div className="sg-buttons">{buttons}</div>
+                  <div className="sg-few-buttons">{fewButtons}</div>
+                </>
+              )}
             </div>
           )}
         </header>

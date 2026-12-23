@@ -13,7 +13,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium --only-shell
+      - run: pnpm exec playwright install --with-deps --only-shell chromium firefox webkit
       - run: pnpm verify
       - run: cargo fmt --manifest-path packages/wasm/Cargo.toml --check
       - run: cargo check --locked --manifest-path packages/wasm/Cargo.toml

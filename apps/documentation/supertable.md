@@ -84,6 +84,8 @@ const columns = defineColumns<Customer>([
 
 **Exports** cover all, filtered or selected rows. Use `onExport` to export on your server instead of downloading.
 
+On a narrow table, actions with `variant: "primary"` stay next to the title as icons. Export and the other actions move into one menu, and `leading` becomes a line that scrolls sideways.
+
 ## Timesheets
 
 `dayColumns` returns one editable column per day and a total. The row holds minutes by date.
@@ -168,6 +170,8 @@ To select every match on a server table, return their ids from `loadIds`. Rows t
   ]}
 />
 ```
+
+The bar with bulk actions floats while the table is on screen, and has its own place below the last row. It needs a page or container that scrolls, without `overflow: hidden` in between.
 
 ## Server data
 
