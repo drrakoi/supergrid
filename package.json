@@ -1,0 +1,39 @@
+{
+  "name": "supergrid",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.12.1",
+  "scripts": {
+    "dev": "pnpm build:packages && vite apps/playground",
+    "build": "pnpm build:packages && vite build apps/playground",
+    "check": "pnpm build:packages && tsc --noEmit",
+    "test": "pnpm build:packages && vitest run tests --exclude \"**/*.spec.ts\"",
+    "browser": "pnpm build && playwright test",
+    "changeset": "changeset",
+    "release": "pnpm build && pnpm build:wasm && changeset publish",
+    "build:wasm": "tsc -b packages/core packages/wasm && rustc --crate-type cdylib --edition 2021 -O --target wasm32-unknown-unknown packages/wasm/src/lib.rs -o packages/wasm/dist/supergrid.wasm",
+    "build:packages": "tsc -b packages/core packages/react packages/wasm",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "format:rust": "cargo fmt --manifest-path packages/wasm/Cargo.toml",
+    "lint": "oxlint --deny-warnings apps packages tests playwright.config.ts",
+    "verify": "pnpm format:check && pnpm lint && pnpm check && pnpm test && pnpm browser"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2.29.0",
+    "@playwright/test": "^1.52.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "vite": "^8",
+    "vitest": "^4",
+    "typescript": "~5.9.3",
+    "@supergrid/core": "workspace:*",
+    "@supergrid/react": "workspace:*",
+    "@supergrid/wasm": "workspace:*",
+    "prettier": "^3.6.0",
+    "oxlint": "^1.10.0",
+    "@types/node": "^22"
+  }
+}

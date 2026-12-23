@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ps -axo pid,ppid,etime,stat,command)",
+      "Bash(/bin/ls -A . packages/core/src packages/react/src/ui tests)",
+      "Bash(/bin/ls .git/*.lock)",
+      "Bash(pnpm exec *)"
+    ]
+  }
+}

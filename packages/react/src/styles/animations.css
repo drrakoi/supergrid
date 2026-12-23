@@ -1,0 +1,45 @@
+.sg-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+}
+
+.sg-skeleton {
+  height: var(--sg-row-height);
+  background: var(--sg-highlight);
+  border-radius: var(--sg-radius-md);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sg-spinner {
+    animation: sg-spin 0.8s linear infinite;
+  }
+
+  .sg-skeleton {
+    animation: sg-pulse 1s ease infinite alternate;
+  }
+
+  .sg-popup {
+    animation: sg-in var(--sg-duration-fast) ease-out;
+  }
+}
+
+@keyframes sg-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sg-pulse {
+  to {
+    opacity: 0.4;
+  }
+}
+
+@keyframes sg-in {
+  from {
+    opacity: 0;
+  }
+}

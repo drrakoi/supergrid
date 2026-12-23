@@ -1,0 +1,72 @@
+.sg-root,
+.sg-theme {
+  --sg-bg: #fff;
+  --sg-fg: #18181b;
+  --sg-surface: #fafafa;
+  --sg-muted: #71717a;
+  --sg-border: #e4e4e7;
+  --sg-primary: #18181b;
+  --sg-accent: #5144cd;
+  --sg-tint: color-mix(in srgb, var(--sg-accent) 5%, var(--sg-background));
+  --sg-guide: color-mix(in srgb, var(--sg-accent) 32%, var(--sg-background));
+  --sg-danger: #c22438;
+  --sg-success: #067650;
+  --sg-font:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --sg-text-xs: 12px;
+  --sg-text-sm: 13px;
+  --sg-text-md: 14px;
+  --sg-control-sm: 28px;
+  --sg-control-md: 32px;
+  --sg-control-lg: 36px;
+  --sg-icon-sm: 14px;
+  --sg-icon-md: 16px;
+  --sg-icon-lg: 18px;
+  --sg-icon-stroke: 1.75;
+  --sg-radius-sm: 4px;
+  --sg-radius-md: 8px;
+  --sg-radius-lg: 8px;
+  --sg-duration-fast: 100ms;
+  --sg-duration-normal: 160ms;
+  --sg-row-height: 40px;
+  --sg-header-height: 40px;
+  --sg-layer-pin: 1;
+  --sg-layer-header: 2;
+  --sg-layer-popup: 40;
+  --sg-layer-backdrop: 50;
+  --sg-layer-dialog: 51;
+  --sg-shadow: 0 4px 12px #0000000d, 0 1px 3px #0000000d;
+  --sg-warning: #915600;
+  --sg-avatar-blue: #325fa8;
+  --sg-avatar-orange: #a44c21;
+  --sg-avatar-green: #13745b;
+  --sg-space: 8px;
+  --sg-cell-padding: 10px;
+  --sg-background: var(--sg-bg);
+  --sg-foreground: var(--sg-fg);
+  --sg-radius: var(--sg-radius-lg);
+  --sg-font-size: var(--sg-text-sm);
+  --sg-highlight: color-mix(
+    in srgb,
+    var(--sg-foreground) 6%,
+    var(--sg-background)
+  );
+  color-scheme: light;
+  background: var(--sg-background);
+  color: var(--sg-foreground);
+  font: var(--sg-font-size)/1.4 var(--sg-font);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+
+.sg-root.compact {
+  --sg-row-height: 36px;
+}
+
+.sg-root.comfortable {
+  --sg-row-height: 52px;
+}
+
+.sg-root.spacious {
+  --sg-row-height: 66px;
+}

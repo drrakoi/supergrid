@@ -1,0 +1,30 @@
+{
+  "name": "@supergrid/react",
+  "version": "0.1.0",
+  "type": "module",
+  "files": [
+    "dist",
+    "src/styles.css",
+    "src/styles"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": "./dist/index.js",
+    "./plugins": "./dist/plugins.js",
+    "./styles.css": "./src/styles.css"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.10.0",
+    "@supergrid/core": "workspace:^",
+    "lucide-react": "^1.95.0"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

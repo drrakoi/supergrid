@@ -1,0 +1,347 @@
+.sg-badge {
+  --tone: var(--sg-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  padding: 2px 8px;
+  line-height: 16px;
+  font-size: var(--sg-text-xs);
+  font-weight: 500;
+  background: color-mix(in srgb, var(--tone) 7%, var(--sg-background));
+  color: var(--tone);
+  border: 1px solid color-mix(in srgb, var(--tone) 16%, transparent);
+}
+
+.sg-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+}
+
+.sg-badge:is([data-tone="active"], [data-tone="success"]) {
+  --tone: var(--sg-success);
+}
+
+.sg-badge:is([data-tone="pending"], [data-tone="warning"]) {
+  --tone: var(--sg-warning);
+}
+
+.sg-badge:is([data-tone="blocked"], [data-tone="danger"]) {
+  --tone: var(--sg-danger);
+}
+
+.sg-icon,
+.sg-icon svg {
+  display: inline-flex;
+  flex: none;
+  width: var(--sg-icon-md);
+  height: var(--sg-icon-md);
+  vertical-align: middle;
+}
+
+.sg-icon svg.lucide {
+  stroke-width: var(--sg-icon-stroke);
+}
+
+.sg-button,
+.sg-input,
+.sg-input-wrap {
+  box-sizing: border-box;
+  min-height: var(--sg-control-md);
+  border: 1px solid var(--sg-border);
+  border-radius: var(--sg-radius-md);
+  background: var(--sg-background);
+  font: inherit;
+  color: inherit;
+  padding: 5px 10px;
+  box-shadow: 0 1px 2px #00000006;
+}
+
+.sg-button,
+.sg-input-wrap,
+.sg-item,
+.sg-line,
+.sg-label,
+.sg-tools,
+.sg-pagination {
+  display: flex;
+  align-items: center;
+  gap: var(--sg-space);
+}
+
+.sg-button {
+  display: inline-flex;
+  justify-content: center;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sg-button[data-variant="ghost"] {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  padding: 3px 5px;
+}
+
+.sg-button:is(:hover, [data-popup-open]):not(:disabled),
+.sg-item:is([data-highlighted], :hover):not([data-disabled]) {
+  background: var(--sg-highlight);
+}
+
+.sg-button[data-variant="primary"]:enabled {
+  background: var(--sg-primary);
+  color: var(--sg-background);
+}
+
+.sg-button[data-variant="danger"],
+.sg-item[data-variant="danger"] {
+  color: var(--sg-danger);
+}
+
+.sg-square {
+  width: var(--sg-control-sm);
+  min-height: var(--sg-control-sm);
+  padding: 0;
+}
+
+.sg-input-wrap {
+  color: var(--sg-muted);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.sg-input-wrap .sg-input {
+  width: 178px;
+  min-height: 0;
+  padding: 0;
+  color: var(--sg-foreground);
+  border: none;
+  box-shadow: none;
+  outline: none;
+}
+
+.sg-input {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.sg-root
+  :where(
+    .sg-button,
+    .sg-input,
+    .sg-checkbox,
+    .sg-switch,
+    .sg-table td,
+    .sg-table i
+  ):focus-visible,
+.sg-input-wrap:focus-within {
+  outline: 2px solid var(--sg-accent);
+  outline-offset: 1px;
+}
+
+.sg-table td:focus-visible {
+  outline-offset: -2px;
+}
+
+.sg-root
+  :is(.sg-button, .sg-item, .sg-checkbox, .sg-switch):is(
+    :disabled,
+    [data-disabled]
+  ) {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.sg-checkbox,
+.sg-switch {
+  box-sizing: border-box;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  border: 1px solid var(--sg-muted);
+  width: 16px;
+  height: 16px;
+  border-radius: var(--sg-radius-sm);
+  --sg-icon-md: 13px;
+}
+
+.sg-checkbox > span {
+  display: flex;
+}
+
+.sg-checkbox:is([data-checked], [data-indeterminate]),
+.sg-switch[data-checked] {
+  color: var(--sg-background);
+  border-color: var(--sg-primary);
+  background: var(--sg-primary);
+}
+
+.sg-switch {
+  width: 32px;
+  height: 18px;
+  padding: 2px;
+  border-radius: 16px;
+  justify-content: flex-start;
+  background: var(--sg-muted);
+}
+
+.sg-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--sg-background);
+}
+
+.sg-switch[data-checked] .sg-thumb {
+  transform: translateX(14px);
+}
+
+.sg-label {
+  margin-right: auto;
+  cursor: pointer;
+}
+
+.sg-stack,
+.sg-panel {
+  display: grid;
+  gap: var(--sg-space);
+}
+
+.sg-layer {
+  z-index: var(--sg-layer-popup);
+}
+
+.sg-popup,
+.sg-dialog {
+  box-sizing: border-box;
+  padding: 4px;
+  min-width: min(92vw, max(144px, var(--anchor-width, 0px)));
+  max-width: min(92vw, 480px);
+  max-height: min(80vh, var(--available-height, 80vh));
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--sg-border);
+  border-radius: var(--sg-radius-lg);
+  background: var(--sg-background);
+  color: var(--sg-foreground);
+  box-shadow: var(--sg-shadow);
+}
+
+.sg-panel {
+  padding: 12px;
+  min-width: min(215px, 90vw);
+}
+
+.sg-item {
+  box-sizing: border-box;
+  min-height: var(--sg-control-md);
+  cursor: pointer;
+  padding: 4px 9px;
+  border-radius: var(--sg-radius-md);
+  outline: none;
+}
+
+.sg-item[data-selected] > :last-child:not(:first-child) {
+  margin-left: auto;
+}
+
+.sg-item[data-selected] {
+  font-weight: 600;
+}
+
+.sg-select {
+  justify-content: space-between;
+}
+
+.sg-backdrop,
+.sg-dialog {
+  position: fixed;
+  z-index: var(--sg-layer-backdrop);
+}
+
+.sg-backdrop {
+  inset: 0;
+  background: #0006;
+}
+
+.sg-dialog {
+  z-index: var(--sg-layer-dialog);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 20px;
+  width: min(380px, 92vw);
+}
+
+.sg-dialog h2 {
+  margin: 0 0 14px;
+  font-size: 18px;
+}
+
+.sg-dialog > .sg-line {
+  justify-content: flex-end;
+}
+
+.sg-tip {
+  background: var(--sg-primary);
+  color: var(--sg-background);
+  border-radius: var(--sg-radius-md);
+  padding: 4px 8px;
+  font-size: var(--sg-text-xs);
+}
+
+.sg-progress {
+  accent-color: var(--sg-accent);
+}
+
+.sg-line {
+  min-width: 0;
+}
+
+.sg-panel .sg-line > .sg-button:first-child {
+  margin-inline-end: auto;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  text-align: left;
+}
+
+.sg-panel .sg-line {
+  overflow-wrap: anywhere;
+}
+
+.sg-popup .sg-label {
+  min-height: var(--sg-control-sm);
+}
+
+.sg-input::placeholder {
+  color: var(--sg-muted);
+  opacity: 1;
+}
+
+.sg-input-wrap:focus-within .sg-input {
+  outline: none;
+}
+
+.sg-popup[data-side] {
+  scroll-padding: 4px;
+}
+
+.sg-root .sg-popup .sg-item:focus-visible {
+  outline: 2px solid var(--sg-accent);
+  outline-offset: -2px;
+}
+
+.sg-item[data-highlighted] {
+  color: var(--sg-foreground);
+}
+
+.sg-root .sg-item[data-variant="danger"] {
+  color: var(--sg-danger);
+}
