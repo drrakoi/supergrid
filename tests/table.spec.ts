@@ -434,7 +434,9 @@ test("a failed load can be retried", async ({ page }) => {
 
 test("empty, loading, updating and disabled tables", async ({ page }) => {
   await openCase(page, "empty");
-  await expect(page.getByText("No orders yet")).toBeVisible();
+  await expect(
+    page.locator(".sg-root").getByText("No orders yet"),
+  ).toBeVisible();
   await openCase(page, "loading");
   await expect(page.locator(".sg-skeleton-row")).toHaveCount(10);
   await expect(page.getByRole("table")).toHaveAttribute("aria-busy", "true");

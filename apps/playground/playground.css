@@ -3,7 +3,7 @@ body {
 }
 
 /* A brand color takes one line. The rest of the theme stays neutral. */
-.demo,
+.demo.sg-theme.sg-theme,
 .demo .sg-root.sg-root {
   --sg-accent: light-dark(#5144cd, #b5aaff);
 }
@@ -237,6 +237,105 @@ body {
   corner-shape: squircle;
   background: var(--sg-surface);
   padding: 16px;
+}
+
+.demo-usage {
+  margin-top: 40px;
+  border-top: 1px dashed var(--sg-border);
+  padding-block: 28px 32px;
+}
+
+.demo-usage h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.demo-usage > p {
+  max-width: 68ch;
+  margin: 6px 0 20px;
+  color: var(--sg-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* English text keeps its order on a page from right to left. */
+[dir="rtl"] .demo-usage > p {
+  text-align: right;
+  unicode-bidi: plaintext;
+}
+
+.demo-usage > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+.demo-code {
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--sg-border);
+  border-radius: var(--sg-radius-lg);
+  corner-shape: squircle;
+  overflow: hidden;
+}
+
+.demo-code figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--sg-border);
+  padding-block: 6px;
+  padding-inline: 16px 6px;
+  font-weight: 600;
+}
+
+.demo-code button {
+  min-width: 76px;
+  height: 30px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sg-fill);
+  padding: 0 14px;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.demo-code button:hover {
+  background: var(--sg-highlight);
+}
+
+.demo-code :is(button, pre):focus-visible {
+  outline: 2px solid var(--sg-accent);
+  outline-offset: -2px;
+}
+
+.demo-code pre {
+  margin: 0;
+  background: var(--sg-surface);
+  padding: 16px;
+  overflow-x: auto;
+  font:
+    12.5px/1.65 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  tab-size: 2;
+}
+
+.demo-code [data-token="comment"] {
+  color: var(--sg-muted);
+}
+
+.demo-code [data-token="string"] {
+  color: var(--sg-success);
+}
+
+.demo-code [data-token="keyword"] {
+  color: var(--sg-accent);
 }
 
 @media (max-width: 760px) {

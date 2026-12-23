@@ -11,6 +11,7 @@ import {
 } from "@supergrid/react";
 
 import { Shell } from "./Shell";
+import { Usage } from "./Usage";
 
 type Order = {
   id: number;
@@ -460,6 +461,7 @@ createRoot(document.getElementById("app")!).render(
           ))}
         </nav>
         {cases[name]()}
+        <Usage name={name} />
       </>
     )}
   </Shell>,
